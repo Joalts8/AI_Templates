@@ -38,13 +38,13 @@ Validación exhaustiva de una feature/spec revisando los tests, el cumplimiento 
    - Si no se cumplen, desmarca en `tasks.md` **únicamente** las tareas no completadas o que fallan (no corrijas ni reimplementes código en esta fase), documéntalas en `repair.md` y marca la validación como fallida.
 
 5. **Generación de informes con `sdd-qa-writer` (sin pausas):**
-   Tanto en caso de éxito como de fallo, la redacción técnica del documento se delega en el subagente dedicado [`sdd-qa-writer`](../agents/sdd-qa-writer.md) (configurado con modelo Flash y esfuerzo de razonamiento bajo `low`) de forma continua:
+   Tanto en caso de éxito como de fallo, la redacción técnica del documento se delega en el subagente dedicado [`sdd-qa-writer`](../../agents/sdd-qa-writer.md) (configurado con modelo Flash y esfuerzo de razonamiento bajo `low`) de forma continua:
    - **Si la validación ha fallado:**
-     - Invoca al subagente dedicado [`sdd-qa-writer`](../agents/sdd-qa-writer.md) para redactar y guardar `/docs/NNN-nombre-feature/repair.md` inventariando los fallos detectados, tests fallidos, trazas relevantes y tareas desmarcadas en `tasks.md` a subsanar.
+     - Invoca al subagente dedicado [`sdd-qa-writer`](../../agents/sdd-qa-writer.md) para redactar y guardar `/docs/NNN-nombre-feature/repair.md` inventariando los fallos detectados, tests fallidos, trazas relevantes y tareas desmarcadas en `tasks.md` a subsanar.
      - Marca `**Estado:** en curso` en `spec.md`. Si existe `.agents/hooks/sync_roadmap.py`, ejecútalo (`python .agents/hooks/sync_roadmap.py`); si no, actualiza `constitution/roadmap.md` moviendo la feature a "En curso" (indicando fallo en validación).
      - Comunica el informe en el chat/registro con los pasos necesarios para subsanar los errores y el enlace al `repair.md`.
    - **Si la validación es exitosa (o >= 70% con criterios base cumplidos):**
-     - Invoca al subagente dedicado [`sdd-qa-writer`](../agents/sdd-qa-writer.md) para redactar y persistir `/docs/NNN-nombre-feature/qa-note.md` de forma inmediata:
+     - Invoca al subagente dedicado [`sdd-qa-writer`](../../agents/sdd-qa-writer.md) para redactar y persistir `/docs/NNN-nombre-feature/qa-note.md` de forma inmediata:
        1. Resumen de la validación y veredicto.
        2. Tabla de Trazabilidad de Requisitos Funcionales (EARS) y Cobertura de Tests.
        3. Métricas de Cobertura Técnica de Código.

@@ -44,4 +44,4 @@ Validación y resolución de dudas, ambigüedades o incoherencias en `spec.md`, 
 - Usa la skill sdd.
 - Actúa como un QA profesional.
 - No modifiques ningún archivo de forma unilateral: detecta primero y espera siempre la aprobación explícita del usuario antes de tocar el documento.
-- Tras aplicar los cambios aceptados, es obligatorio realizar el commit correspondiente según la norma de `sdd`.
+- Tras aplicar los cambios aceptados, es obligatorio realizar el commit correspondiente según la norma de `AGENTS.md`.

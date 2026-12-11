@@ -2,8 +2,8 @@
 
 > Plantilla genérica para documentar cualquier proyecto con desarrollo dirigido por especificación (SDD): primero se escribe la spec, luego el plan, luego las tareas, y solo entonces se toca el código.
 >
-> **Cómo usar esta plantilla:** Copia todos los archivos de esta carpeta directamente a la **raíz de tu nuevo repositorio** (es fundamental que carpetas como `.github/` y `.agents/` queden en la raíz para que GitHub Actions y los asistentes las detecten correctamente). 
-> Al iniciar el proyecto: ajusta la `licencia`, personaliza el `README.md` y `AGENTS.md`, e inicializa la constitución con la skill `sdd-constitution` a partir de sus plantillas base. Los archivos restantes de documentación son opcionales. En seguridad, ajusta las opciones de GitHub y, si aplica, mantén `SECURITY.md` activando el canal privado para reportar vulnerabilidades. Rellena la constitución al arrancar y crea una carpeta por feature a partir de `features/NNN-nombre-feature/`. Sustituye todos los marcadores `<…>` en los archivos y borra las notas en _cursiva_.
+> **Cómo usar esta plantilla:** Copia primero el contenido de `Templates/global/` y después el de `Templates/SDD/` a la **raíz de tu nuevo repositorio** (es fundamental que carpetas como `.github/` y `.agents/` queden en la raíz para que GitHub Actions y los asistentes las detecten correctamente).
+> Al iniciar el proyecto: añade la licencia y el `.gitignore` que correspondan a tu stack, personaliza el `README.md` y `AGENTS.md`, e inicializa la constitución con la skill `sdd-constitution` a partir de sus plantillas base. Los archivos restantes de documentación son opcionales. En seguridad, ajusta las opciones de GitHub y, si aplica, mantén `SECURITY.md` activando el canal privado para reportar vulnerabilidades. Rellena la constitución al arrancar y crea una carpeta por feature a partir de `features/NNN-nombre-feature/`. Sustituye todos los marcadores `<…>` en los archivos y borra las notas en _cursiva_.
 
 ## Estructura
 
@@ -15,9 +15,8 @@
 │   ├── dependabot.yml       ← configuración de actualizaciones automáticas
 │   ├── pull_request_template.md ← plantilla predeterminada de Pull Requests
 │   └── readme_plantillas.md ← guía completa y plantillas dedicadas para CI y CD
-├── .agents/                 ← configuración de agentes, comandos y skills
+├── .agents/                 ← configuración de agentes y skills
 │   ├── agents/              ← subagentes especializados (sdd-plan-reviewer, sdd-qa-writer)
-│   ├── commands/            ← comandos custom
 │   └── skills/              ← catálogo de skills SDD (sdd, sdd-spec, sdd-plan, sdd-task, sdd-implement, etc.)
 ├── constitution/            ← reglas estables del proyecto (inicializable con la skill sdd-constitution)
 │   └── (vacía)              ← mission.md, roadmap.md y tech-stack.md se generan desde assets de la skill
@@ -30,8 +29,6 @@
 │   └── NNN-nombre-feature/  ← carpeta dedicada a cada feature con spec.md, plan.md y tasks.md
 ├── src/                     ← código fuente del proyecto
 ├── AGENTS.md                ← directrices para los agentes y la fábrica autónoma
-├── LICENSE                  ← licencia del proyecto
-├── .gitignore               ← exclusiones de git (ADAPTAR manualmente según el stack)
 ├── .env.example             ← variables de entorno de ejemplo (el archivo .env real NUNCA se sube)
 ├── CONTRIBUTING.md          ← guía de contribución comunitaria
 ├── CODE_OF_CONDUCT.md       ← normas de comportamiento y convivencia
@@ -52,13 +49,13 @@
 > - Lo demás no depende del CLI y se reutiliza tal cual: skills (`SKILL.md` + `assets/`), `AGENTS.md`, `constitution/`, `features/` y `docs/`. Solo cambia cómo lo carga e invoca cada herramienta.
 
 > [!NOTE]
-> **`constitution/` y `docs/ADR/` se entregan inicialmente vacías (con `.keep`):**
+> **`constitution/` y `docs/ADR/` se crean inicialmente vacías al generar el proyecto:**
 > - La constitución se genera al inicio del proyecto ejecutando la skill `sdd-constitution`, que carga las plantillas base desde `.agents/skills/sdd-constitution/assets/`.
 > - Los ADRs se crean cuando surge una decisión arquitectónica usando la skill `adr`, que utiliza la plantilla en `.agents/skills/adr/assets/ADR-NN.md`.
 > - La memoria global `docs/approved-decisions.md` se inicializa a partir de `.agents/skills/sdd-decisions-review/assets/approved-decisions.md`.
 
 > [!IMPORTANT]
-> **Adaptación manual de `.gitignore`:** El archivo `.gitignore` inicial es minimalista para que esté presente visualmente. Al iniciar tu proyecto real, debes configurarlo manualmente según el lenguaje y herramientas que uses (añadiendo `.env`, carpetas de dependencias como `node_modules/`, directorios de compilación como `target/` o `dist/`, y carpetas de reportes temporales como `security-reports/`).
+> **`.gitignore` y licencia:** La plantilla no incluye ninguno de los dos. Al iniciar tu proyecto real, crea un `.gitignore` según el lenguaje y herramientas que uses (`.env`, `node_modules/`, `target/`, `dist/`, `security-reports/`, etc.) y añade la licencia que elijas.
 
 ---
 

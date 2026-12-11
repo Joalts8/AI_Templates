@@ -11,7 +11,7 @@ Implementación de las tareas de una feature en el ciclo SDD mediante agentes y 
 ## Entradas
 - Número de la feature, nombre o ambas cosas.
 - Información extra.
-- Catálogo global de decisiones en `docs/approved-decisions.md` (si no existe, se inicializa desde `.agents/skills/sdd-decisions-review/assets/approved-decisions.md`).
+- Catálogo global de decisiones en `docs/approved-decisions.md` (si no existe, créalo con la cabecera `# Catálogo Global de Decisiones Aprobadas`).
 - Registro de decisiones de la feature en `docs/NNN-nombre-feature/decisions.md` (y de otras features no consolidadas).
 - Archivo auxiliar `/docs/NNN-nombre-feature/repair.md` (si existe tras una validación anterior fallida).
 

@@ -59,7 +59,7 @@ Antes de diseñar o implementar cualquier cambio:
 - En ejecuciones locales y fábrica autónoma, los servicios y bases de datos locales deben estar levantados para probar persistencia real. Solo APIs de terceros no simulables pueden marcarse como "No comprobado" en `qa-note.md` para verificación manual.
 
 ## Creación de Pull Requests e Issues
-- Reutilizar las plantillas estandarizadas de `Template-sdd`:
+- Usar las plantillas estandarizadas incluidas en el proyecto:
   - **Pull Requests:** Seguir `.github/pull_request_template.md`.
   - **Issues:** Utilizar `.github/ISSUE_TEMPLATE/` (`bug_report.md` o `feature_request.md`).
 

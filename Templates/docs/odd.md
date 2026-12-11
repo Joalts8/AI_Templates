@@ -3,13 +3,13 @@
 > Plantilla ligera y adaptativa basada en **Organic-Driven Development (ODD)**: elimina la burocracia documental innecesaria, sustituye los artefactos pesados por trazabilidad en cascada y clasifica cualquier cambio en 3 carriles de flujo continuo (Verde, Amarillo y Rojo).
 
 > [!NOTE]
-> **Este `README.md` es documentación de la plantilla y NO se copia al proyecto nuevo.** El proyecto que crees a partir de `Template-odd` debe tener su propio `README.md` con la descripción real del producto. Las rutas, numeraciones de feature y cifras que aparecen aquí son ilustrativas.
+> **Este documento es documentación de la plantilla y NO se copia al proyecto nuevo.** El proyecto que crees a partir de `Templates/ODD` debe tener su propio `README.md` con la descripción real del producto. Las rutas, numeraciones de feature y cifras que aparecen aquí son ilustrativas.
 
 ---
 
 ## 1. Filosofía ODD vs SDD Tradicional
 
-En el desarrollo tradicional dirigido por especificaciones (**SDD**, disponible en [`Template-sdd`](../Template-sdd)):
+En el desarrollo tradicional dirigido por especificaciones (**SDD**, disponible como plantilla en [`Templates/SDD`](../SDD)):
 * Toda tarea, grande o pequeña, pasa por la separación estricta en 4 documentos: `spec.md`, `plan.md`, `tasks.md` y `qa-note.md`.
 * Esto aporta máxima gobernanza en sistemas críticos, pero genera sobrecarga y fricción ("burocracia de tokens") en correcciones pequeñas, refactors o features estándar.
 
@@ -25,22 +25,22 @@ En **Organic-Driven Development (ODD)**:
 
 ---
 
-## 2. Reutilización desde `Template-sdd` (Sin Redundancias)
+## 2. Reutilización desde `global` y `SDD` (Sin Redundancias)
 
-Para evitar duplicar código y configuraciones estándar en el repositorio, **`Template-odd` no incluye archivos genéricos ni carpetas vacías**. Al inicializar un proyecto real basado en ODD, debes reutilizar de [`Template-sdd`](../Template-sdd) los siguientes componentes:
+**`Templates/ODD` solo incluye lo específico de ODD.** El proyecto se compone copiando primero [`Templates/global`](../global) (archivos comunes, agentes y skills compartidas) y después `Templates/ODD`. Las skills exclusivas de SDD viven en [`Templates/SDD`](../SDD) y solo se añaden si se quiere el flujo SDD puro completo.
 
-| Componente en `Template-sdd` | Propósito y Reutilización |
+| Componente compartido | Propósito y Reutilización |
 | :--- | :--- |
 | **`.github/workflows/`** | Copiar `security.yml` (DevSecOps con Trivy, TruffleHog, Semgrep y Strix) e `issue-triage.yml`. Configurar `ci.yml` y `cd.yml` según la guía. |
 | **`.github/dependabot.yml`** | Configuración de actualizaciones automáticas de dependencias de Git y Actions. |
 | **`.github/ISSUE_TEMPLATE/`** | Plantillas para bugs, features y tareas técnicas (compatibles 100% con los carriles ODD). |
 | **`.github/pull_request_template.md`** | Plantilla de Pull Requests estandarizada. |
 | **`docker/Dockerfile`** | Dockerfile de referencia multi-etapa y hardening para producción. |
-| **Skill `sdd-constitution`** | Reutilizada de `Template-sdd` para inicializar la constitución (`mission.md`, `tech-stack.md` y `roadmap.md`) al arrancar el proyecto desde cero. |
-| **Skill `adr`** | Reutilizada de `Template-sdd` para registrar formalmente Architectural Decision Records (`docs/ADR/`) en el Carril Rojo. |
-| **Skills SDD Monolíticas (`/sdd-spec`, `/sdd-plan`, `/sdd-task`, `/sdd-implement`, `/sdd-validate`)** | Se usan tal cual desde `Template-sdd` únicamente si un Epic del Carril Rojo es indivisible y se aborda de forma monolítica con separación formal de archivos (no se requiere `/sdd-rev` pues `/odd-validate` asume la auditoría de código huérfano; tampoco `/sdd-status` ya que `sync_roadmap.py` también recoge las carpetas SDD en `features/`). **Nota sobre la regla 'Usa la skill sdd':** No es necesario modificar las skills de SDD; esa directriz queda cubierta automáticamente porque `Template-odd/AGENTS.md` y `/odd` ya incorporan las normas transversales de TDD, resiliencia 3+1 y memoria de decisiones, o el agente lee `sdd/SKILL.md` como biblioteca de referencia documental. |
-| **Skills de Modificación SDD (`/sdd-clarify`, `/sdd-change`)** | Reutilizadas de `Template-sdd` cuando se requiere responder dudas o propagar cambios de requisitos sobre features que usan archivos separados (`spec.md`, `plan.md`, `tasks.md`), dado que `/odd-clarify` opera exclusivamente sobre el formato unificado `feature.md`. |
-| **Archivos Raíz** | `.gitignore`, `.env.example`, `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md` y `CODE_OF_CONDUCT.md`. |
+| **Skill `sdd-constitution`** | Reutilizada desde `global` para inicializar la constitución (`mission.md`, `tech-stack.md` y `roadmap.md`) al arrancar el proyecto desde cero. |
+| **Skill `adr`** | Reutilizada desde `global` para registrar formalmente Architectural Decision Records (`docs/ADR/`) en el Carril Rojo. |
+| **Skills SDD Monolíticas (`/sdd-spec`, `/sdd-plan`, `/sdd-task`, `/sdd-implement`, `/sdd-validate`)** | Se usan tal cual desde `global` únicamente si un Epic del Carril Rojo es indivisible y se aborda de forma monolítica con separación formal de archivos (no se requiere `/sdd-rev` pues `/odd-validate` asume la auditoría de código huérfano; tampoco `/sdd-status` ya que `sync_roadmap.py` también recoge las carpetas SDD en `features/`). **Nota sobre la regla 'Usa la skill sdd':** No es necesario modificar las skills de SDD; esa directriz queda cubierta automáticamente porque `Templates/ODD/AGENTS.md` y `/odd` ya incorporan las normas transversales de TDD, resiliencia 3+1 y memoria de decisiones. |
+| **Skill de Modificación SDD (`/sdd-clarify`)** | Reutilizada desde `global` cuando se requiere responder dudas o propagar cambios de requisitos sobre features que usan archivos separados (`spec.md`, `plan.md`, `tasks.md`), dado que `/odd-clarify` opera exclusivamente sobre el formato unificado `feature.md`. `/sdd-change` no se usa en ODD: una feature cerrada no se reabre. |
+| **Archivos Raíz** | `.env.example`, `SECURITY.md`, `CONTRIBUTING.md` y `CODE_OF_CONDUCT.md`. La licencia y el `.gitignore` los añade el proyecto según su stack. |
 
 ---
 
@@ -50,7 +50,7 @@ Cuando un proyecto ODD está en funcionamiento, su estructura de directorios que
 
 ```text
 <raíz-del-proyecto>/
-├── .github/                 ← [Reutilizado de Template-sdd] Workflows, plantillas de issues y PRs
+├── .github/                 ← [Global] Workflows, plantillas de issues y PRs
 ├── .agents/                 ← Configuración de agentes ODD
 │   ├── agents/              ← Subagentes especializados de bajo consumo
 │   │   ├── odd-writer.md    ← Redactor `flash_lite` para feature.md, summary.md, repair.md y qa-note.md
@@ -122,11 +122,11 @@ VERDE     AMARILLO      ROJO
 
 ### 🔴 Carril Rojo: Epic / Cambio Arquitectónico Complejo
 * **Objetivo:** Máxima seguridad y control en cambios troncales, breaking changes o migraciones de alto impacto (> 500 líneas).
-* **Gestión de la Arquitectura:** Se formaliza obligatoriamente mediante un **Architectural Decision Record** en `docs/ADR/NN-titulo.md` (utilizando la skill `/adr` de `Template-sdd`).
+* **Gestión de la Arquitectura:** Se formaliza obligatoriamente mediante un **Architectural Decision Record** en `docs/ADR/NN-titulo.md` (utilizando la skill `/adr` incluida en el proyecto).
 * **¿Cómo se implementa en ODD?**
   Existen dos estrategias complementarias según la preferencia del equipo:
   1. **Descomposición Orgánica (Recomendada en ODD):** El cambio grande se define a alto nivel en el ADR y se descompone en **N features estándar (Carril Amarillo)**. Cada feature se ejecuta de forma independiente con su `feature.md`, TDD, `qa-note.md` y validación (`/odd-validate`), reduciendo el riesgo de cambios gigantes.
-  2. **Ejecución Formal SDD (solo si no es separable):** Si el cambio debe entregarse como un bloque indivisible y requiere separación documental estricta, se ejecutan las skills especializadas de `Template-sdd` (`/sdd-spec`, `/sdd-plan`, `/sdd-task`, `/sdd-implement`, `/sdd-validate`). En este caso se aplican las puertas de SDD y su validación (`/sdd-validate`, con `sdd-qa-writer`) también emite el `qa-note.md`.
+  2. **Ejecución Formal SDD (solo si no es separable):** Si el cambio debe entregarse como un bloque indivisible y requiere separación documental estricta, se ejecutan las skills SDD incluidas en el proyecto (`/sdd-spec`, `/sdd-plan`, `/sdd-task`, `/sdd-implement`, `/sdd-validate`). En este caso se aplican las puertas de SDD y su validación (`/sdd-validate`, con `sdd-qa-writer`) también emite el `qa-note.md`.
 
 ---
 
@@ -216,7 +216,7 @@ ODD solo clasifica y cede el mando; **no entra en `odd-feature` ni en `odd-valid
 | `docs/fast/*.md` | `odd-fast/assets/fast-log.md` |
 | `docs/NNN/summary.md` · `qa-note.md` · `repair.md` | `odd-validate/assets/*` |
 | `docs/approved-decisions.md` | `odd-decisions-review/assets/approved-decisions.md` |
-| ADR, `spec.md`, `plan.md`, `tasks.md` | assets de `Template-sdd` |
+| ADR, `spec.md`, `plan.md`, `tasks.md` | assets de las skills SDD incluidas en el proyecto |
 
 ---
 
@@ -283,4 +283,4 @@ Para evitar el consumo excesivo de tokens y preservar la ventana de contexto del
 | **`odd-clarify`** | `.agents/skills/odd-clarify/` | Clarifica o amplía una feature abierta (manual o desde issue/prompt) con impacto en cascada y nueva puerta de revisión. |
 | **`odd-validate`** | `.agents/skills/odd-validate/` | Valida tests, linter, matriz RF↔test y código huérfano; audita con `odd-reviewer` en `auto` y emite `qa-note.md` con modelo bajo o inicia `repair.md`. |
 | **`odd-decisions-review`** | `.agents/skills/odd-decisions-review/` | **Fuera del bucle** (p. ej. quincenal): consolida decisiones de features en `docs/approved-decisions.md`. |
-| **`adr`** | `Template-sdd/.agents/skills/adr/` | [Reutilizada de SDD] Genera un Architectural Decision Record para cambios del Carril Rojo. |
+| **`adr`** | `.agents/skills/adr/` | [Compartida] Genera un Architectural Decision Record para cambios del Carril Rojo. |

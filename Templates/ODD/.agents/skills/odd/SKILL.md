@@ -31,7 +31,7 @@ La revisión nunca la hace el mismo modelo, en el mismo hilo, que va a implement
 ## Bucle de Trabajo
 
 ### Paso 1: Entrada y Clasificación
-Invoca la skill **`odd-classify`** sobre el issue, ticket o prompt. Devuelve `VERDE`, `AMARILLO`, `ROJO_DIVISIBLE` (varias Amarillas) o `ROJO_SDD` (skills de `Template-sdd/.agents/skills/`).
+Invoca la skill **`odd-classify`** sobre el issue, ticket o prompt. Devuelve `VERDE`, `AMARILLO`, `ROJO_DIVISIBLE` (varias Amarillas) o `ROJO_SDD` (skills SDD de `.agents/skills/`).
 
 ### Paso 2: Artefactos y Puerta de Revisión
 * **Verde → invoca la skill `odd-fast`:** no hay documento que revisar, así que no hay puerta. Va directo a TDD.

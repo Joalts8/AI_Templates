@@ -12,7 +12,7 @@ Crear el plan técnico a seguir para implementar una feature en el ciclo SDD, va
 - Número de la feature, nombre o ambas cosas.
 - Información extra provista por el usuario o ticket.
 - Archivo `spec.md` de la feature y reglas en `/constitution` (`tech-stack.md`, `mission.md`).
-- Catálogo global de decisiones en `docs/approved-decisions.md` (si no existe, se inicializa desde `.agents/skills/sdd-decisions-review/assets/approved-decisions.md`).
+- Catálogo global de decisiones en `docs/approved-decisions.md` (si no existe, créalo con la cabecera `# Catálogo Global de Decisiones Aprobadas`).
 - Registro de decisiones de features previas en `docs/NNN-nombre-feature/decisions.md`.
 - Especificaciones previas del proyecto en `/features`.
 - Documentación técnica y decisiones de arquitectura en `/docs` (incluyendo `docs/ADR/` y resúmenes `docs/NNN-nombre-feature/NN-task.md`).
@@ -49,7 +49,7 @@ Plantea un diseño técnico previo de alto nivel:
 - Ajusta detalles según el feedback recibido antes de redactar el plan formal.
 
 #### B. Modo Auto (Fábrica Automática)
-- Para evitar detener la cadena de automatización, invoca al subagente auditor [`sdd-plan-reviewer`](../agents/sdd-plan-reviewer.md) (configurado con modelo Flash y esfuerzo de razonamiento alto `high`):
+- Para evitar detener la cadena de automatización, invoca al subagente auditor [`sdd-plan-reviewer`](../../agents/sdd-plan-reviewer.md) (configurado con modelo Flash y esfuerzo de razonamiento alto `high`):
   - El subagente revisor valida el diseño contra `constitution/tech-stack.md`, `mission.md` y `docs/approved-decisions.md`.
   - Verifica que no viole límites duros, no añada dependencias no autorizadas y respete TDD.
   - Si el subagente lo **aprueba**, la fábrica avanza inmediatamente al paso 4.

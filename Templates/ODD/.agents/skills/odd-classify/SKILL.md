@@ -26,7 +26,7 @@ Determinar el carril adecuado para una issue, ticket o prompt sin necesidad de c
 ### Resolución del Carril Rojo
 Cuando el resultado es 🔴 **Rojo**, debes indicar explícitamente una de estas dos salidas:
 1. **Rojo divisible → Varias Amarillas:** La iniciativa se puede partir en N features independientes (cada una de 50–500 líneas). Lista las features Amarillas propuestas (y si hay decisión arquitectónica previa, indica `/adr`).
-2. **Rojo indivisible → SDD:** No se puede trocear sin perder coherencia. Se deriva al flujo completo de `Template-sdd/.agents/skills/` (`sdd-spec` → `sdd-plan` → `sdd-task` → `sdd-implement` → `sdd-validate`).
+2. **Rojo indivisible → SDD:** No se puede trocear sin perder coherencia. Se deriva al flujo completo de las skills SDD de `.agents/skills/` (`sdd-spec` → `sdd-plan` → `sdd-task` → `sdd-implement` → `sdd-validate`).
 
 ## Salida Esperada
 Devuelve un bloque claro y estructurado (para que pueda leerlo tanto un humano como una fábrica):
