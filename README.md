@@ -12,20 +12,31 @@ AI_Templates/
 │   ├── SDD/           ← solo lo específico de SDD
 │   ├── ODD/           ← solo lo específico de ODD
 │   └── docs/          ← documentación del repo (no se copia): sdd.md, odd.md, github.md
-└── app/               ← generador en Rust (en desarrollo)
+└── app/               ← generador en Rust
 ```
 
 `Templates/global/` contiene `.github/`, `.env.example`, el `README.md` base y los documentos de comunidad, además de las skills y agentes que comparten ambos modos.
 
-## Uso previsto de la app
+## Uso de la app
 
 ```bash
 cd app
 cargo run -- new mi-proyecto --mode odd
-cargo run -- new mi-proyecto --mode sdd
+cargo run -- new otro-proyecto --mode sdd --dir C:\ruta\padre
+cargo run -- new mi-proyecto --mode sdd --force
 ```
 
-La app copiará `Templates/global/` + el modo elegido, creará las carpetas vacías y sustituirá `{{project_name}}`. El proyecto resultante queda autocontenido.
+La app copia `Templates/global/` + el modo elegido, crea las carpetas vacías y sustituye `{{project_name}}`. El proyecto resultante queda autocontenido. Si el destino ya existe y no está vacío, aborta salvo que uses `--force`.
+
+Para generar un binario:
+
+```bash
+cd app
+cargo build --release
+# target/release/ai-templates new mi-proyecto --mode odd
+```
+
+Los tags `v*` disparan el CD y publican binarios para Linux, Windows y macOS en x86_64 y ARM64.
 
 ## Uso manual
 
@@ -41,7 +52,7 @@ El detalle de cada modo, el árbol generado y los comandos están en [`Templates
 
 ## Notas
 
-- El `.github/` de las plantillas está en `Templates/global/`, por lo que **no se activa en este repositorio**. Si se quiere CI para la app Rust, hay que añadir un `.github/` propio en la raíz.
+- El `.github/` de las plantillas está en `Templates/global/`, por lo que **no se activa en este repositorio**. El CI/CD de la app vive en el `.github/` de la raíz.
 - `Templates/docs/github.md` es la guía de CI/CD y mantenimiento de `.github/`; no se copia al proyecto.
 - Las plantillas **no incluyen** `LICENSE` ni `.gitignore`: los añade cada proyecto según su licencia y su stack.
 - La documentación no depende de ningún editor concreto.
