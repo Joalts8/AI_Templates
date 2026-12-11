@@ -39,7 +39,7 @@ Antes de diseñar o implementar cualquier cambio:
 > La consolidación periódica (`odd-decisions-review`) queda **fuera del bucle**: se ejecuta aparte, por ejemplo cada quincena.
 
 ### 3. Reducción de Costes y Delegación en Subagentes
-* La redacción y persistencia de todos los artefactos Markdown (`feature.md`, logs de `docs/fast/`, `summary.md`, `repair.md` y `qa-note.md`) **debe delegarse al subagente `odd-writer`** (`model: flash`, `effort: low`). Si el CLI no soporta subagentes, se cambia el modelo del worker para esa redacción.
+* La redacción y persistencia de todos los artefactos Markdown (`feature.md`, logs de `docs/fast/`, `summary.md`, `repair.md` y `qa-note.md`) **debe delegarse al subagente `odd-writer`** (`model: flash_lite`). Si el CLI no soporta subagentes, se cambia el modelo del worker para esa redacción.
 * **Adaptación obligatoria del frontmatter:** los subagentes de `.agents/agents/` usan campos de Antigravity (`model: flash`, `effort`, `tools.read_tools/write_tools/subagent_tools`). Al iniciar el proyecto, tradúcelos al CLI que uses: `odd-writer` → modelo rápido/barato con permiso de escritura; `odd-reviewer` → modelo distinto y de mayor razonamiento, solo lectura.
 * El agente principal o coordinador debe reservar su capacidad de razonamiento para análisis arquitectónico, lógica de negocio y tests.
 
@@ -59,9 +59,8 @@ Antes de diseñar o implementar cualquier cambio:
 - En ejecuciones locales y fábrica autónoma, los servicios y bases de datos locales deben estar levantados para probar persistencia real. Solo APIs de terceros no simulables pueden marcarse como "No comprobado" en `qa-note.md` para verificación manual.
 
 ## Creación de Pull Requests e Issues
-- Usar las plantillas estandarizadas incluidas en el proyecto:
-  - **Pull Requests:** Seguir `.github/pull_request_template.md`.
-  - **Issues:** Utilizar `.github/ISSUE_TEMPLATE/` (`bug_report.md` o `feature_request.md`).
+- **Pull Requests:** Lee obligatoriamente `.github/pull_request_template.md`, completa todas sus secciones, sustituye los `<...>` y no dejes secciones vacías. Indica la feature o el registro de `docs/fast/` cuando aplique.
+- **Issues:** Usa `.github/ISSUE_TEMPLATE/` y el prefijo correspondiente en el título: `[Bug]: ` (`bug_report.md`), `[Feature]: ` (`feature_request.md`), `[Chore]: ` (`chore_or_refactor.md`) o `[Docs]: ` (`documentation.md`).
 
 ## Documentación
 - Referencias a la constitución del proyecto (`constitution/`), memoria global (`docs/approved-decisions.md`) y bitácoras ágiles (`docs/fast/`).

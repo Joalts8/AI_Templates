@@ -13,8 +13,7 @@
 │   ├── ISSUE_TEMPLATE/      ← plantillas para reportar bugs, proponer features y tareas técnicas
 │   ├── workflows/           ← acciones automatizadas (triaje universal y DevSecOps con Strix)
 │   ├── dependabot.yml       ← configuración de actualizaciones automáticas
-│   ├── pull_request_template.md ← plantilla predeterminada de Pull Requests
-│   └── readme_plantillas.md ← guía completa y plantillas dedicadas para CI y CD
+│   └── pull_request_template.md ← plantilla predeterminada de Pull Requests
 ├── .agents/                 ← configuración de agentes y skills
 │   ├── agents/              ← subagentes especializados (sdd-plan-reviewer, sdd-qa-writer)
 │   └── skills/              ← catálogo de skills SDD (sdd, sdd-spec, sdd-plan, sdd-task, sdd-implement, etc.)
@@ -35,6 +34,9 @@
 ├── SECURITY.md              ← política de divulgación responsable de vulnerabilidades
 └── README.md                ← resumen del proyecto para los usuarios.
 ```
+
+> [!TIP]
+> La guía de mantenimiento de `.github`, con las plantillas de CI y CD, vive en `Templates/docs/github.md` y **no se copia al proyecto generado**.
 
 > [!NOTE]
 > **Invocación de skills según tu CLI o entorno:**

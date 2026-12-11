@@ -9,10 +9,10 @@ _Selecciona las opciones que apliquen marcando con una `[x]`._
 - [ ] Mejora de documentación
 - [ ] Mantenimiento / Tareas de configuración (Chore)
 
-## Issue y especificación relacionada
+## Issue y contexto relacionado
 - Closes #<número-de-issue>
-- **Feature SDD:** `features/NNN-nombre-feature/` (o N/A)
-- **Decisiones de la feature:** `docs/NNN-nombre-feature/decisions.md` (o N/A)
+- **Feature / registro:** `features/NNN-nombre-feature/` (SDD) · `features/NNN-nombre/feature.md` (ODD) · `docs/fast/YYYYMMDD-tipo-nombre.md` (ODD Verde) — o N/A
+- **Decisiones:** `docs/NNN-nombre-feature/decisions.md` (SDD) · `docs/NNN-nombre/decisions.md` (ODD) — o N/A
 - **ADR relacionado:** `docs/ADR/ADR-NN.md` (o N/A)
 
 ## ¿Contiene cambios incompatibles (Breaking Changes)?
@@ -30,4 +30,4 @@ _Selecciona las opciones que apliquen marcando con una `[x]`._
 - [ ] Todos los tests pasan correctamente.
 - [ ] La documentación se ha actualizado si aplica.
 - [ ] Los mensajes de commit siguen Conventional Commits en español (`feat:`, `fix:`, `docs:`, etc.).
-- [ ] El código está documentado según las convenciones del proyecto (Javadoc / comentarios de documentación).
+- [ ] El código está documentado según las convenciones del proyecto.

@@ -1,13 +1,13 @@
 # Guía de Plantillas y Flujos de GitHub
 
-Este directorio contiene la configuración de GitHub del repositorio: plantillas estandarizadas para Pull Requests e Issues, enlaces de contacto y flujos de automatización para GitHub Web, GitHub CLI (`gh`), GitHub Actions y asistentes de IA.
+Este documento describe la configuración de GitHub que se copia en la carpeta `.github/` del proyecto: plantillas estandarizadas para Pull Requests e Issues, enlaces de contacto y flujos de automatización para GitHub Web, GitHub CLI (`gh`), GitHub Actions y asistentes de IA.
 
 ---
 
 ## Insignias de Estado (Badges de Ejemplo)
 
 > [!NOTE]
-> Al encontrarse esta carpeta dentro de `Templates/global/.github` (no en la raíz del repositorio), los workflows no se activan de forma automática. Cuando copies o traslades esta plantilla a la raíz de tu proyecto final, sustituye `<OWNER>` y `<REPO>` por tu usuario/organización y nombre de repositorio en GitHub, y `<DOCKERHUB_USER>` por tu usuario de Docker Hub.
+> Esta guía documenta la carpeta `.github/` de la plantilla y **no se copia al proyecto generado**. En los badges, sustituye `<OWNER>` y `<REPO>` por tu usuario/organización y nombre de repositorio en GitHub, y `<DOCKERHUB_USER>` por tu usuario de Docker Hub.
 
 ### Badges estándar de GitHub Actions:
 ```markdown
@@ -46,8 +46,7 @@ Este directorio contiene la configuración de GitHub del repositorio: plantillas
 │   ├── issue-triage.yml           # GitHub Action: bot de triaje automático, validación y etiquetado
 │   └── security.yml               # GitHub Action: DevSecOps universal (TruffleHog, Semgrep, Trivy, OWASP Noir, Strix, VirusTotal)
 ├── dependabot.yml                 # Configuración de Dependabot: PRs automáticos de dependencias y seguridad
-├── pull_request_template.md       # Plantilla predeterminada para Pull Requests
-└── readme_plantillas.md          # Esta guía de uso, mantenimiento y plantillas de CI/CD
+└── pull_request_template.md       # Plantilla predeterminada para Pull Requests
 ```
 
 > [!TIP]
@@ -59,13 +58,13 @@ Este directorio contiene la configuración de GitHub del repositorio: plantillas
 ## 1. Instrucciones de uso de las Plantillas de Issues y PRs
 
 ### Plantilla de Pull Requests: [`pull_request_template.md`](pull_request_template.md)
-* **Propósito:** Asegurar que ningún cambio entre a `develop` o `main` sin contexto, tests ni trazabilidad con el SDD.
+* **Propósito:** Asegurar que ningún cambio entre a `develop` o `main` sin contexto, tests ni trazabilidad con la feature o el registro correspondiente.
 * **Cómo usarla:**
   - Al abrir un PR desde GitHub Web o con `gh pr create`, el archivo se carga automáticamente en la descripción.
   - **Obligatorio rellenar:**
     1. **Tipo de cambio:** Marcar con `[x]` si es `feat`, `fix`, `docs`, `refactor`, etc.
     2. **Descripción y motivación:** Explicar el qué y el porqué del cambio.
-    3. **Enlace a feature/issue:** Referenciar `Closes #NN` o la carpeta `features/NNN-nombre-feature/`.
+    3. **Enlace a feature/issue:** Referenciar `Closes #NN` y la feature (`features/NNN-nombre-feature/` en SDD, `features/NNN-nombre/feature.md` en ODD) o el registro de `docs/fast/` en el carril Verde.
     4. **Checklist de verificación:** Confirmar que los tests pasan en local, no se han roto contratos y la cobertura es adecuada.
 
 ### Plantillas de Issues: [`ISSUE_TEMPLATE/`](ISSUE_TEMPLATE/)
@@ -343,6 +342,8 @@ Un pipeline de CD estandarizado automatiza la creación de imágenes multi-arqui
 
 ### Estructura recomendada para `.github/workflows/cd.yml`:
 
+> La plantilla asume un `Dockerfile` en la raíz del proyecto. No se incluye ninguno: créalo según tu stack y ajusta `file:` si lo pones en otra ruta.
+
 ```yaml
 name: CD - Despliegue Continuo (Docker Hub & GHCR)
 
@@ -421,7 +422,7 @@ jobs:
         uses: docker/build-push-action@v5
         with:
           context: .
-          file: ./docker/Dockerfile
+          file: ./Dockerfile  # ajusta la ruta si tu Dockerfile está en otro sitio
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
@@ -443,7 +444,7 @@ jobs:
 
 ## 5. Acciones Manuales a Realizar en GitHub Web
 
-Al trasladar esta plantilla a un repositorio nuevo en GitHub, configura:
+Al configurar el repositorio nuevo en GitHub, revisa:
 
 ### 1. Secretos del Repositorio (`Settings > Secrets and variables > Actions`)
 | Secreto | Requerido por | Descripción |

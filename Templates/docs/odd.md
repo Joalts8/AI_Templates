@@ -35,7 +35,7 @@ En **Organic-Driven Development (ODD)**:
 | **`.github/dependabot.yml`** | Configuración de actualizaciones automáticas de dependencias de Git y Actions. |
 | **`.github/ISSUE_TEMPLATE/`** | Plantillas para bugs, features y tareas técnicas (compatibles 100% con los carriles ODD). |
 | **`.github/pull_request_template.md`** | Plantilla de Pull Requests estandarizada. |
-| **`docker/Dockerfile`** | Dockerfile de referencia multi-etapa y hardening para producción. |
+| **Docker** | No se incluye Dockerfile: crea el tuyo según el stack y ajusta la ruta en la plantilla de `cd.yml`. |
 | **Skill `sdd-constitution`** | Reutilizada desde `global` para inicializar la constitución (`mission.md`, `tech-stack.md` y `roadmap.md`) al arrancar el proyecto desde cero. |
 | **Skill `adr`** | Reutilizada desde `global` para registrar formalmente Architectural Decision Records (`docs/ADR/`) en el Carril Rojo. |
 | **Skills SDD Monolíticas (`/sdd-spec`, `/sdd-plan`, `/sdd-task`, `/sdd-implement`, `/sdd-validate`)** | Se usan tal cual desde `global` únicamente si un Epic del Carril Rojo es indivisible y se aborda de forma monolítica con separación formal de archivos (no se requiere `/sdd-rev` pues `/odd-validate` asume la auditoría de código huérfano; tampoco `/sdd-status` ya que `sync_roadmap.py` también recoge las carpetas SDD en `features/`). **Nota sobre la regla 'Usa la skill sdd':** No es necesario modificar las skills de SDD; esa directriz queda cubierta automáticamente porque `Templates/ODD/AGENTS.md` y `/odd` ya incorporan las normas transversales de TDD, resiliencia 3+1 y memoria de decisiones. |
