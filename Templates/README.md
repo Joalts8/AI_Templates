@@ -151,9 +151,10 @@ El `.github/` de `global/` ya trae las plantillas de issues y PRs, `dependabot.y
 
 Resumen de lo manual en GitHub:
 
+- **Dependabot:** cambia `package-ecosystem` (`maven` por defecto) al stack real (`cargo`, `npm`, `pip`, `gradle`, `gomod` o `docker`) y ajusta `directory` si el manifiesto no está en la raíz.
 - **Secretos** (`Settings > Secrets and variables > Actions`): Docker Hub, Strix y VirusTotal son opcionales; `GITHUB_TOKEN` lo genera GitHub.
-- **Ramas** (`Settings > Branches`): exige PR y checks en verde antes de fusionar en `main` (y `develop` si existe).
-- **Seguridad** (`Settings > Code security and analysis`): activa Secret Scanning, Push Protection y los reportes privados de vulnerabilidades.
+- **Ramas** (`Settings > Branches`): exige PR y checks en verde antes de fusionar en `main` (y `develop` si existe). Los checks mínimos son `Escaneo de Secretos y SAST Universal` y `SCA de Dependencias y Vulnerabilidades`.
+- **Seguridad** (`Settings > Code security and analysis`): activa Dependabot alerts, Secret Scanning, Push Protection y los reportes privados de vulnerabilidades. El code scanning con SARIF es gratis en repos públicos; en privados requiere GitHub Advanced Security.
 
 ## Diferencias entre modos
 

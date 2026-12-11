@@ -4,7 +4,7 @@ use ai_templates::{generate, Mode, Options};
 use clap::{Parser, Subcommand};
 
 #[derive(Parser)]
-#[command(name = "ai-templates", about = "Genera proyectos SDD u ODD")]
+#[command(name = "ai-templates", version, about = "Genera proyectos SDD u ODD")]
 struct Cli {
     #[command(subcommand)]
     command: Command,

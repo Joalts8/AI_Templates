@@ -29,6 +29,10 @@ Opcional si hay tech-Stack junto a alguna cosa mas de ese archivo.
 - <Verificación obligatoria, p. ej. ejecutar los tests.>
 - Verificar que los tests unitarios y de integración pasen. En validaciones con la fábrica autónoma, las bases de datos locales deben estar levantadas obligatoriamente para ejecutar los tests de persistencia. Únicamente si un test depende de una API externa de terceros no simulada y no puede conectarse, se marcará limpiamente como "No comprobado" para su revisión manual en el `qa-note.md` sin penalizar en falso la ejecución local.
 
+## Subagentes
+- Los subagentes de `.agents/agents/` están escritos para **Antigravity CLI** (`model`, `effort`, `tools.read_tools/write_tools/subagent_tools`). Si usas otro CLI (Claude Code, Cursor, Codex, OpenCode…), traduce esos campos a su modelo y permisos equivalentes.
+- `sdd-plan-reviewer` → modelo de mayor razonamiento y solo lectura; `sdd-qa-writer` → modelo rápido/barato con permiso de escritura. Si el CLI no soporta subagentes, cambia el modelo del worker para esas tareas.
+
 ## Creación de Pull Requests e Issues
 - **Pull Requests:** Al preparar o crear un PR (con `gh pr create` o como propuesta), lee obligatoriamente `.github/pull_request_template.md` y completa todas sus secciones (descripción, tipo de cambio, issue relacionado, cambios detallados y checklist). Sustituye todos los campos `<...>` y no dejes secciones vacías.
 - **Issues:** Al proponer o abrir un issue, revisa `.github/ISSUE_TEMPLATE/` (`bug_report.md` o `feature_request.md`) y utiliza el formato correspondiente, incluyendo el prefijo en el título (`[Bug]: ` o `[Feature]: `) y completando todos los apartados requeridos.

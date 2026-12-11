@@ -212,6 +212,8 @@ Para evitar el consumo excesivo de tokens y preservar la ventana de contexto del
 * `odd-writer` es de solo escritura de plantillas: no decide, no inventa requisitos ni rellena huecos. Si un `RF` no tiene test, lo escribe como no cubierto.
 * `odd-reviewer` es su contraparte de solo lectura: audita con un modelo distinto y nunca redacta artefactos.
 
+> Ambos están escritos para **Antigravity CLI** (`model`, `tools.*`). Si usas otro CLI, traduce esos campos a su modelo y permisos equivalentes; si no soporta subagentes, cambia el modelo del worker. Ver [`Templates/README.md`](../README.md#subagentes-y-portabilidad-entre-clis).
+
 ### D) Revisión de Decisiones (fuera del bucle)
 `/odd-decisions-review` no forma parte del flujo de una feature. Se ejecuta aparte, con la cadencia que decida el equipo (por ejemplo, cada quincena), para consolidar en `docs/approved-decisions.md` los patrones que se repiten entre features y bitácoras.
 

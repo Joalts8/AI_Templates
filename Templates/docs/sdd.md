@@ -61,3 +61,5 @@ docs/NNN-nombre-feature/
 
 - **`sdd-plan-reviewer`**: auditor de solo lectura con esfuerzo alto. Revisa `plan.md` y las propuestas de diseño contra la constitución y `docs/approved-decisions.md`.
 - **`sdd-qa-writer`**: redactor con modelo rápido y esfuerzo bajo. Redacta `qa-note.md`, `repair.md` y notas de validación.
+
+> Ambos están escritos para **Antigravity CLI** (`model`, `effort`, `tools.*`). Si usas otro CLI, traduce esos campos a su modelo y permisos equivalentes; si no soporta subagentes, cambia el modelo del worker. Ver [`Templates/README.md`](../README.md#subagentes-y-portabilidad-entre-clis).
