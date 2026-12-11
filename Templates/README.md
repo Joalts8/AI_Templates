@@ -2,6 +2,8 @@
 
 Este directorio contiene las plantillas que usa la app Rust y que también se pueden copiar a mano. Hay dos modos: **SDD** (spec → plan → tareas → código) y **ODD** (carriles Verde, Amarillo y Rojo).
 
+Cada modo se describe en su propio documento: [`docs/sdd.md`](docs/sdd.md) y [`docs/odd.md`](docs/odd.md). Este README reúne lo que comparten los dos.
+
 ## Carpetas
 
 | Carpeta | Contenido | ¿Se copia? |
@@ -19,7 +21,16 @@ proyecto = global/ + (SDD/ | ODD/) + carpetas vacías del modo
 
 No hay mezcla de archivos: si una ruta aparece en dos sitios, es un error de plantilla. El proyecto generado es autocontenido; no necesita este repositorio.
 
-Las skills y agentes compartidos viven en `global/.agents/` porque ODD los reutiliza en el carril Rojo: `adr`, `sdd-constitution`, `sdd-clarify`, `sdd-spec`, `sdd-plan`, `sdd-task`, `sdd-implement`, `sdd-validate`, `sdd-plan-reviewer` y `sdd-qa-writer`.
+## Contenido común (`global/`)
+
+- **`.github/`**: plantillas de PR e issues, `dependabot.yml` y los workflows `issue-triage.yml` y `security.yml`. La plantilla de PR y los issues son neutras: sirven para SDD y ODD.
+- **Documentos de comunidad**: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` y `SECURITY.md`.
+- **`.env.example`**: variables de entorno de ejemplo. El `.env` real nunca se sube.
+- **`README.md` base**: plantilla del README del proyecto con `{{project_name}}`.
+- **`.agents/agents/`**: `sdd-plan-reviewer` y `sdd-qa-writer`. ODD añade `odd-writer` y `odd-reviewer` desde su propia carpeta.
+- **`.agents/skills/`**: skills compartidas que ambos modos pueden usar: `adr`, `sdd-constitution`, `sdd-clarify`, `sdd-spec`, `sdd-plan`, `sdd-task`, `sdd-implement` y `sdd-validate`.
+
+La carpeta `docs/` del repositorio de plantillas **no se copia**. En particular, `docs/github.md` es la guía de CI/CD y mantenimiento de `.github/`, y no viaja al proyecto generado.
 
 ## Proyecto generado con SDD
 
@@ -69,12 +80,6 @@ Las skills y agentes compartidos viven en `global/.agents/` porque ODD los reuti
 
 `docs/approved-decisions.md`, `docs/NNN-nombre/` y los archivos de `docs/fast/` se crean al trabajar.
 
-## Qué no se copia
-
-- `Templates/docs/`, incluida la guía de CI/CD `github.md`.
-- `LICENSE` y `.gitignore`: no forman parte de las plantillas; los añade el proyecto según su licencia y su stack.
-- Ningún `.keep`: las carpetas vacías las crea la app o, en manual, las creas tú.
-
 ## Uso manual
 
 1. Copia el contenido de `global/` en la raíz del proyecto, incluidas las carpetas ocultas `.github/` y `.agents/`.
@@ -109,6 +114,46 @@ mkdir -p "$destino"/{constitution,docs/ADR,docs/fast,features,src}
 
 - `{{project_name}}`: nombre visible del proyecto. Lo sustituye la app; en manual, hazlo tú.
 - Los `<...>` de `AGENTS.md`, `README.md` y `config.yml` son campos para completar a mano o por el agente. La app no los toca.
+
+## Invocación de skills según el CLI
+
+- **OpenCode:** antepone `@` (ej. `@sdd-constitution`, `@odd-feature`, `@adr`).
+- **Claude Code / Antigravity CLI / Cursor:** usa `/` (ej. `/sdd-constitution`, `/odd-feature`, `/adr`).
+- **Lenguaje natural:** pídelo por su nombre (*"ejecuta la skill sdd-plan"*, *"crea un ADR con la skill adr"*).
+- Si tu CLI solo carga una skill por turno, invoca tú la subskill o pídele al agente que lea su `SKILL.md`.
+
+## Subagentes y portabilidad entre CLIs
+
+Los subagentes de `.agents/agents/` están escritos para Antigravity CLI y usan campos propios (`model: flash|pro|flash_lite`, `effort`, `tools.read_tools/write_tools/subagent_tools`). Claude Code, Cursor, Codex u OpenCode no interpretan esos campos: tradúcelos a su modelo y permisos equivalentes (en OpenCode, por ejemplo, `model: <proveedor>/<modelo>` y reglas `tools`/`permissions`).
+
+La idea de fondo se mantiene en cualquier CLI:
+
+- El auditor (`sdd-plan-reviewer`, `odd-reviewer`) usa un modelo de mayor razonamiento y es de solo lectura.
+- El redactor (`sdd-qa-writer`, `odd-writer`) usa un modelo rápido y barato, con permiso de escritura.
+- Si el CLI no soporta subagentes, cambia el modelo del worker para esas tareas.
+
+El resto no depende del CLI y se reutiliza tal cual: skills (`SKILL.md` + `assets/`), `AGENTS.md`, `constitution/`, `features/` y `docs/`.
+
+## Constitución, decisiones y ADR
+
+- `constitution/` y `docs/ADR/` se crean vacías al generar el proyecto.
+- La constitución (`mission.md`, `tech-stack.md`, `roadmap.md`) se genera al arrancar con la skill `sdd-constitution`, desde `.agents/skills/sdd-constitution/assets/`.
+- Los ADR se crean con la skill `adr`, desde `.agents/skills/adr/assets/ADR-NN.md`.
+- La memoria global `docs/approved-decisions.md` se inicializa desde los assets de la skill de decisiones del modo (`sdd-decisions-review` u `odd-decisions-review`).
+
+## Licencia y `.gitignore`
+
+La plantilla no incluye ninguno de los dos. Al iniciar el proyecto real, crea un `.gitignore` según el lenguaje y las herramientas (`.env`, `node_modules/`, `target/`, `dist/`, `security-reports/`…) y añade la licencia que elijas.
+
+## GitHub y CI/CD
+
+El `.github/` de `global/` ya trae las plantillas de issues y PRs, `dependabot.yml` y los workflows de triaje y DevSecOps. Para el CI y el CD de tu stack, y para los ajustes manuales en GitHub (secretos, protección de ramas y opciones de seguridad), sigue [`docs/github.md`](docs/github.md). Ese documento no se copia al proyecto: úsalo como guía.
+
+Resumen de lo manual en GitHub:
+
+- **Secretos** (`Settings > Secrets and variables > Actions`): Docker Hub, Strix y VirusTotal son opcionales; `GITHUB_TOKEN` lo genera GitHub.
+- **Ramas** (`Settings > Branches`): exige PR y checks en verde antes de fusionar en `main` (y `develop` si existe).
+- **Seguridad** (`Settings > Code security and analysis`): activa Secret Scanning, Push Protection y los reportes privados de vulnerabilidades.
 
 ## Diferencias entre modos
 

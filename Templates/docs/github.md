@@ -57,7 +57,7 @@ Este documento describe la configuración de GitHub que se copia en la carpeta `
 
 ## 1. Instrucciones de uso de las Plantillas de Issues y PRs
 
-### Plantilla de Pull Requests: [`pull_request_template.md`](pull_request_template.md)
+### Plantilla de Pull Requests: [`pull_request_template.md`](../global/.github/pull_request_template.md)
 * **Propósito:** Asegurar que ningún cambio entre a `develop` o `main` sin contexto, tests ni trazabilidad con la feature o el registro correspondiente.
 * **Cómo usarla:**
   - Al abrir un PR desde GitHub Web o con `gh pr create`, el archivo se carga automáticamente en la descripción.
@@ -67,13 +67,13 @@ Este documento describe la configuración de GitHub que se copia en la carpeta `
     3. **Enlace a feature/issue:** Referenciar `Closes #NN` y la feature (`features/NNN-nombre-feature/` en SDD, `features/NNN-nombre/feature.md` en ODD) o el registro de `docs/fast/` en el carril Verde.
     4. **Checklist de verificación:** Confirmar que los tests pasan en local, no se han roto contratos y la cobertura es adecuada.
 
-### Plantillas de Issues: [`ISSUE_TEMPLATE/`](ISSUE_TEMPLATE/)
+### Plantillas de Issues: [`ISSUE_TEMPLATE/`](../global/.github/ISSUE_TEMPLATE/)
 El directorio contiene 4 tipos de plantillas estructuradas + configuración:
-- [`bug_report.md`](ISSUE_TEMPLATE/bug_report.md): Para errores de software. Obliga a indicar comportamiento esperado, pasos para reproducir y logs. Genera títulos con prefijo `[Bug]: `.
-- [`feature_request.md`](ISSUE_TEMPLATE/feature_request.md): Para nuevas funciones o propuestas de arquitectura. Genera títulos con prefijo `[Feature]: `.
-- [`chore_or_refactor.md`](ISSUE_TEMPLATE/chore_or_refactor.md): Para tareas técnicas, actualización de dependencias, scripts o refactorización. Genera `[Chore]: `.
-- [`documentation.md`](ISSUE_TEMPLATE/documentation.md): Para correcciones en specs, docs o tutoriales. Genera `[Docs]: `.
-- [`config.yml`](ISSUE_TEMPLATE/config.yml): Deshabilita los issues en blanco (`blank_issues_enabled: false`) y redirige incidencias de seguridad a `SECURITY.md`.
+- [`bug_report.md`](../global/.github/ISSUE_TEMPLATE/bug_report.md): Para errores de software. Obliga a indicar comportamiento esperado, pasos para reproducir y logs. Genera títulos con prefijo `[Bug]: `.
+- [`feature_request.md`](../global/.github/ISSUE_TEMPLATE/feature_request.md): Para nuevas funciones o propuestas de arquitectura. Genera títulos con prefijo `[Feature]: `.
+- [`chore_or_refactor.md`](../global/.github/ISSUE_TEMPLATE/chore_or_refactor.md): Para tareas técnicas, actualización de dependencias, scripts o refactorización. Genera `[Chore]: `.
+- [`documentation.md`](../global/.github/ISSUE_TEMPLATE/documentation.md): Para correcciones en specs, docs o tutoriales. Genera `[Docs]: `.
+- [`config.yml`](../global/.github/ISSUE_TEMPLATE/config.yml): Deshabilita los issues en blanco (`blank_issues_enabled: false`) y redirige incidencias de seguridad a `SECURITY.md`.
 
 ### Cómo crear Issues y PRs según la herramienta:
 
@@ -99,13 +99,13 @@ Los agentes que operan en el repositorio siguen estas pautas estrictas:
 
 ## 2. Workflows Incluidos de Serie
 
-### Triaje de Incidencias: [`workflows/issue-triage.yml`](workflows/issue-triage.yml)
+### Triaje de Incidencias: [`workflows/issue-triage.yml`](../global/.github/workflows/issue-triage.yml)
 Se dispara al abrir o editar issues:
 - Clasifica y etiqueta automáticamente según el prefijo en el título (`bug`, `enhancement`, `chore`, `documentation`).
 - **Autocreación de etiquetas:** Si el repositorio es nuevo y carece de las etiquetas requeridas (`needs-triage`, `needs-info`, `chore`, etc.), el script las crea automáticamente con colores oficiales vía API de GitHub.
 - Valida que no se dejen secciones vacías o con placeholders `<...>` y añade una advertencia amistosa al autor solicitando la información faltante.
 
-### DevSecOps & Seguridad: [`workflows/security.yml`](workflows/security.yml)
+### DevSecOps & Seguridad: [`workflows/security.yml`](../global/.github/workflows/security.yml)
 - **Disparo:** `push` en ramas de trabajo, `pull_request` a `main`/`develop`, schedule semanal y manual (`workflow_dispatch`).
 - **Niveles de análisis universales:**
   1. **TruffleHog:** Escaneo profundo de secretos, tokens y claves privadas en el historial de commits.
@@ -468,7 +468,7 @@ Al configurar el repositorio nuevo en GitHub, revisa:
 
 ## 6. Actualizaciones Automáticas con Dependabot
 
-El archivo [`.github/dependabot.yml`](dependabot.yml) revisa semanalmente si existen nuevas versiones de tus dependencias y de las GitHub Actions usadas en los flujos.
+El archivo [`.github/dependabot.yml`](../global/.github/dependabot.yml) revisa semanalmente si existen nuevas versiones de tus dependencias y de las GitHub Actions usadas en los flujos.
 
 * **Revisión de GitHub Actions:** Se ejecuta semanalmente para mantener las acciones de CI/CD al día.
 * **Dependencias de aplicación:** Por defecto viene configurado para `maven`. Si tu proyecto utiliza `npm`, `pip`, `docker` o `cargo`, ajusta el campo `package-ecosystem` como se indica en los comentarios del archivo.

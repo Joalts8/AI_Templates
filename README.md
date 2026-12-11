@@ -7,7 +7,7 @@ Plantillas para crear proyectos con **SDD** (Spec-Driven Development) u **ODD** 
 ```text
 AI_Templates/
 ├── Templates/
-│   ├── README.md      ← qué carpetas tendrá el proyecto generado y uso manual
+│   ├── README.md      ← lo común a ambos modos, composición y uso manual
 │   ├── global/        ← archivos comunes a SDD y ODD
 │   ├── SDD/           ← solo lo específico de SDD
 │   ├── ODD/           ← solo lo específico de ODD
@@ -48,7 +48,7 @@ Si no quieres usar la app:
 4. Sustituye `{{project_name}}` y completa los `<...>`.
 5. Añade tu `LICENSE` y tu `.gitignore`.
 
-El detalle de cada modo, el árbol generado y los comandos están en [`Templates/README.md`](Templates/README.md).
+El detalle de lo común está en [`Templates/README.md`](Templates/README.md). Cada modo se explica en [`Templates/docs/sdd.md`](Templates/docs/sdd.md) y [`Templates/docs/odd.md`](Templates/docs/odd.md).
 
 ## Notas
 

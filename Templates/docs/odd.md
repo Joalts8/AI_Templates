@@ -1,6 +1,8 @@
 # Plantilla Organic-Driven Development (ODD) con Agentes
 
 > Plantilla ligera y adaptativa basada en **Organic-Driven Development (ODD)**: elimina la burocracia documental innecesaria, sustituye los artefactos pesados por trazabilidad en cascada y clasifica cualquier cambio en 3 carriles de flujo continuo (Verde, Amarillo y Rojo).
+>
+> El proyecto se compone de `Templates/global/` + `Templates/ODD/`. Lo común a ambos modos (composición, skills compartidas, subagentes, GitHub, placeholders) está en [`Templates/README.md`](../README.md).
 
 > [!NOTE]
 > **Este documento es documentación de la plantilla y NO se copia al proyecto nuevo.** El proyecto que crees a partir de `Templates/ODD` debe tener su propio `README.md` con la descripción real del producto. Las rutas, numeraciones de feature y cifras que aparecen aquí son ilustrativas.
@@ -17,7 +19,7 @@ En **Organic-Driven Development (ODD)**:
 1. **Clasificación Automática por Carriles:** El sistema analiza el ticket o prompt y asigna el carril adecuado (Fast-Track, Feature Lean o Epic).
 2. **Cero Burocracia en Tareas Menores (Carril Verde):** Bugs y ajustes (<50 líneas) se resuelven directamente con TDD y un registro ágil en `docs/fast/`.
 3. **Documento Unificado y Trazabilidad en Cascada (Carril Amarillo):** Las features habituales combinan spec, plan y tareas en un único archivo (`feature.md`), con historias de usuario y trazabilidad completa (`HU-XX` → `RF-XX` → `P-XX` → `T-XX`).
-4. **Resiliencia Automática y Subagentes de Bajo Consumo:** 
+4. **Resiliencia Automática y Subagentes de Bajo Consumo:**
    - La redacción pesada de documentación se delega en subagentes ultra-ligeros (`odd-writer`) que usan `model: flash_lite` para no malgastar cuota de razonamiento.
    - En **modo manual** las pausas de revisión las hace el **humano**. En **fábrica** (sin humano), la revisión de `feature.md` la ejerce `odd-reviewer` (`model: pro`), y la validación usa `odd-reviewer` salvo que corra aislada con **Neon**.
    - Si la validación falla, se activa automáticamente el bucle de reparación (`repair.md`) con límite de reintentos 3+1.
@@ -25,65 +27,7 @@ En **Organic-Driven Development (ODD)**:
 
 ---
 
-## 2. Reutilización desde `global` y `SDD` (Sin Redundancias)
-
-**`Templates/ODD` solo incluye lo específico de ODD.** El proyecto se compone copiando primero [`Templates/global`](../global) (archivos comunes, agentes y skills compartidas) y después `Templates/ODD`. Las skills exclusivas de SDD viven en [`Templates/SDD`](../SDD) y solo se añaden si se quiere el flujo SDD puro completo.
-
-| Componente compartido | Propósito y Reutilización |
-| :--- | :--- |
-| **`.github/workflows/`** | Copiar `security.yml` (DevSecOps con Trivy, TruffleHog, Semgrep y Strix) e `issue-triage.yml`. Configurar `ci.yml` y `cd.yml` según la guía. |
-| **`.github/dependabot.yml`** | Configuración de actualizaciones automáticas de dependencias de Git y Actions. |
-| **`.github/ISSUE_TEMPLATE/`** | Plantillas para bugs, features y tareas técnicas (compatibles 100% con los carriles ODD). |
-| **`.github/pull_request_template.md`** | Plantilla de Pull Requests estandarizada. |
-| **Docker** | No se incluye Dockerfile: crea el tuyo según el stack y ajusta la ruta en la plantilla de `cd.yml`. |
-| **Skill `sdd-constitution`** | Reutilizada desde `global` para inicializar la constitución (`mission.md`, `tech-stack.md` y `roadmap.md`) al arrancar el proyecto desde cero. |
-| **Skill `adr`** | Reutilizada desde `global` para registrar formalmente Architectural Decision Records (`docs/ADR/`) en el Carril Rojo. |
-| **Skills SDD Monolíticas (`/sdd-spec`, `/sdd-plan`, `/sdd-task`, `/sdd-implement`, `/sdd-validate`)** | Se usan tal cual desde `global` únicamente si un Epic del Carril Rojo es indivisible y se aborda de forma monolítica con separación formal de archivos (no se requiere `/sdd-rev` pues `/odd-validate` asume la auditoría de código huérfano; tampoco `/sdd-status` ya que `sync_roadmap.py` también recoge las carpetas SDD en `features/`). **Nota sobre la regla 'Usa la skill sdd':** No es necesario modificar las skills de SDD; esa directriz queda cubierta automáticamente porque `Templates/ODD/AGENTS.md` y `/odd` ya incorporan las normas transversales de TDD, resiliencia 3+1 y memoria de decisiones. |
-| **Skill de Modificación SDD (`/sdd-clarify`)** | Reutilizada desde `global` cuando se requiere responder dudas o propagar cambios de requisitos sobre features que usan archivos separados (`spec.md`, `plan.md`, `tasks.md`), dado que `/odd-clarify` opera exclusivamente sobre el formato unificado `feature.md`. `/sdd-change` no se usa en ODD: una feature cerrada no se reabre. |
-| **Archivos Raíz** | `.env.example`, `SECURITY.md`, `CONTRIBUTING.md` y `CODE_OF_CONDUCT.md`. La licencia y el `.gitignore` los añade el proyecto según su stack. |
-
----
-
-## 3. Estructura de un Proyecto ODD en Producción
-
-Cuando un proyecto ODD está en funcionamiento, su estructura de directorios queda conformada de la siguiente manera:
-
-```text
-<raíz-del-proyecto>/
-├── .github/                 ← [Global] Workflows, plantillas de issues y PRs
-├── .agents/                 ← Configuración de agentes ODD
-│   ├── agents/              ← Subagentes especializados de bajo consumo
-│   │   ├── odd-writer.md    ← Redactor `flash_lite` para feature.md, summary.md, repair.md y qa-note.md
-│   │   └── odd-reviewer.md  ← Auditor `pro` de diseño (puerta en fábrica) y de validación (matriz RF↔test y código huérfano)
-│   └── skills/              ← Habilidades ODD (odd, odd-classify, odd-fast, odd-feature, odd-clarify, odd-validate, odd-decisions-review)
-├── constitution/            ← Reglas estables del proyecto (mission.md, tech-stack.md, roadmap.md)
-├── docs/                    ← Documentación viva y memoria técnica
-│   ├── approved-decisions.md ← Catálogo global de decisiones consolidadas
-│   ├── fast/                ← Bitácora ágil del Carril Verde (YYYYMMDD-<tipo>-<nombre>.md)
-│   ├── ADR/                 ← Architectural Decision Records (solo para decisiones críticas del Carril Rojo)
-│   └── NNN-nombre-feature/  ← Entregables de feature: decisions.md, summary.md, qa-note.md
-├── features/                ← Especificaciones activas
-│   └── NNN-nombre-feature/  ← Carpeta de feature con su documento unificado 'feature.md'
-└── src/                     ← Código fuente del proyecto
-```
-
-> [!IMPORTANT]
-> **Los subagentes están pensados para Antigravity CLI y hay que adaptarlos si usas otro CLI:**
-> - `.agents/agents/odd-writer.md` y `.agents/agents/odd-reviewer.md` usan campos propios de Antigravity CLI: `model: flash_lite` / `model: pro` y `tools.read_tools/write_tools/subagent_tools`. Claude Code, Cursor, Codex u OpenCode no interpretan esos campos: tradúcelos a su modelo y permisos equivalentes (en OpenCode, por ejemplo, `model: <proveedor>/<modelo>` y reglas `tools`/`permissions` en la definición del agente).
-> - La estrategia de bajo consumo se mantiene en cualquier CLI, pero debes apuntar `odd-writer` al modelo rápido/barato de tu proveedor y `odd-reviewer` al de mayor razonamiento.
-> - Las skills `odd-*`, los `assets/` y los documentos de ODD no dependen del CLI: se reutilizan tal cual; solo cambia cómo los carga e invoca cada herramienta.
-> - Como este README no se copia al proyecto, la regla de adaptación también vive en `AGENTS.md` y en la sección **Portabilidad** de `odd-writer.md` y `odd-reviewer.md`, que sí se copian.
-
-> [!NOTE]
-> **Cómo se invocan las skills y por qué `/odd` puede usar las subskills:**
-> - Una skill no es una función: el agente **lee su `SKILL.md` y lo sigue**. `/odd` funciona porque invoca las subskills en el sentido de *cargar y ejecutar su procedimiento*, no de llamar a un API.
-> - En **OpenCode** se invocan con `@` (`@odd`, `@odd-feature`); en **Claude Code, Cursor o Antigravity** con `/` (`/odd`, `/odd-feature`); en lenguaje natural basta con pedirlo por su nombre.
-> - Si tu CLI solo permite cargar una skill por turno, invoca tú la subskill (`@odd-feature`) o pídele al agente que lea la ruta (`@.agents/skills/odd-feature/SKILL.md`).
-> - Las plantillas viven en los `assets/` de cada skill. Ninguna skill redacta a mano: `odd-writer` instancia la plantilla, sustituye todos los `<…>` y elimina las notas de ejemplo.
-
----
-
-## 4. Los 3 Carriles de Trabajo
+## 2. Los 3 Carriles de Trabajo
 
 ```
 Ticket / Petición del Usuario
@@ -220,7 +164,7 @@ ODD solo clasifica y cede el mando; **no entra en `odd-feature` ni en `odd-valid
 
 ---
 
-## 5. Modos de Ejecución: `gated` vs `auto`
+## 3. Modos de Ejecución: `gated` vs `auto`
 
 ODD tiene un único flujo con dos políticas de puerta. Se elige al arrancar (`/odd <petición> --auto` o una sola pregunta) y sin respuesta explícita se usa `gated`:
 
@@ -240,7 +184,7 @@ ODD tiene un único flujo con dos políticas de puerta. Se elige al arrancar (`/
 
 ---
 
-## 6. Automatización de Flujos Especiales
+## 4. Automatización de Flujos Especiales
 
 ### A) Evolutivos sobre Features Existentes
 ¿Qué ocurre cuando una nueva tarea está relacionada con una feature ya construida?
@@ -273,7 +217,7 @@ Para evitar el consumo excesivo de tokens y preservar la ventana de contexto del
 
 ---
 
-## 7. Comandos y Skills ODD Disponibles
+## 5. Comandos y Skills ODD Disponibles
 
 | Skill / Comando | Ubicación | Descripción |
 | :--- | :--- | :--- |
@@ -283,4 +227,15 @@ Para evitar el consumo excesivo de tokens y preservar la ventana de contexto del
 | **`odd-clarify`** | `.agents/skills/odd-clarify/` | Clarifica o amplía una feature abierta (manual o desde issue/prompt) con impacto en cascada y nueva puerta de revisión. |
 | **`odd-validate`** | `.agents/skills/odd-validate/` | Valida tests, linter, matriz RF↔test y código huérfano; audita con `odd-reviewer` en `auto` y emite `qa-note.md` con modelo bajo o inicia `repair.md`. |
 | **`odd-decisions-review`** | `.agents/skills/odd-decisions-review/` | **Fuera del bucle** (p. ej. quincenal): consolida decisiones de features en `docs/approved-decisions.md`. |
-| **`adr`** | `.agents/skills/adr/` | [Compartida] Genera un Architectural Decision Record para cambios del Carril Rojo. |
+| **`odd-classify`** | `.agents/skills/odd-classify/` | Clasifica un ticket o prompt en Verde, Amarillo o Rojo. |
+
+### Skills compartidas que usa ODD
+
+| Skill | Uso en ODD |
+| :--- | :--- |
+| **`adr`** | Registra el ADR de los cambios del Carril Rojo. |
+| **`sdd-constitution`** | Inicializa la constitución al arrancar el proyecto. |
+| **`sdd-clarify`** | Responde dudas o propaga cambios sobre features con archivos separados (`spec.md`, `plan.md`, `tasks.md`), ya que `odd-clarify` opera sobre `feature.md`. |
+| **`sdd-spec`, `sdd-plan`, `sdd-task`, `sdd-implement`, `sdd-validate`** | Solo para el Carril Rojo indivisible, cuando se aplica el flujo SDD completo. |
+
+`sdd-change` no se usa en ODD: una feature cerrada no se reabre.
