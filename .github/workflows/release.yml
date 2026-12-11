@@ -81,6 +81,9 @@ jobs:
     name: Publicar release
     needs: build
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
     steps:
       - uses: actions/download-artifact@v4
         with:
