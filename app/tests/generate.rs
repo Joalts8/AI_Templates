@@ -26,8 +26,9 @@ fn genera_un_proyecto_sdd_completo() {
         "CODE_OF_CONDUCT.md",
         "CONTRIBUTING.md",
         ".env.example",
-        ".agents/agents/sdd-plan-reviewer.md",
-        ".agents/skills/sdd-constitution/SKILL.md",
+        ".agents/agents/reviewer.md",
+        ".agents/agents/writer.md",
+        ".agents/skills/constitution/SKILL.md",
         ".agents/skills/sdd/SKILL.md",
         ".github/pull_request_template.md",
         ".github/ISSUE_TEMPLATE/bug_report.md",
@@ -58,7 +59,9 @@ fn genera_un_proyecto_odd_completo() {
     let root = temp.path().join("otro-proyecto");
     for file in [
         "AGENTS.md",
-        ".agents/agents/odd-writer.md",
+        ".agents/agents/reviewer.md",
+        ".agents/agents/writer.md",
+        ".agents/hooks.json",
         ".agents/hooks/sync_roadmap.py",
         ".agents/skills/odd/SKILL.md",
         ".agents/skills/sdd-plan/SKILL.md",

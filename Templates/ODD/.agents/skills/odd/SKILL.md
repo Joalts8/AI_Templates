@@ -1,6 +1,6 @@
 ---
 name: odd
-description: Orquestador de Organic-Driven Development (ODD). Recibe un issue o prompt, clasifica vía odd-classify (Verde, Amarillo o Rojo), coordina los artefactos con odd-writer (flash_lite), respeta las pausas humanas en modo manual o usa odd-reviewer (pro) en fábrica, y cierra con odd-validate.
+description: Orquestador de Organic-Driven Development (ODD). Recibe un issue o prompt, clasifica vía odd-classify (Verde, Amarillo o Rojo), coordina los artefactos con writer (flash_lite), respeta las pausas humanas en modo manual o usa reviewer (pro) en fábrica, y cierra con odd-validate.
 ---
 
 # Orquestador Organic-Driven Development (`/odd`)
@@ -8,7 +8,7 @@ description: Orquestador de Organic-Driven Development (ODD). Recibe un issue o 
 ## Propósito
 Punto de entrada del flujo ODD: fija el orden de los pasos y las puertas de revisión. Las normas estables viven en `AGENTS.md` y en `constitution/`; las plantillas, en los `assets/` de cada skill.
 
-`/odd` **no redacta ningún artefacto**: cada paso invoca la subskill correspondiente (`odd-classify`, `odd-fast`, `odd-feature`, `odd-clarify`, `odd-validate`) y es esa subskill la que usa su plantilla de `assets/`. En modo manual autónomo, usa `update_steps` para mostrar el avance de las fases al usuario.
+`/odd` **no redacta ningún artefacto**: cada paso invoca la subskill correspondiente (`odd-classify`, `odd-fast`, `odd-feature`, `odd-clarify`, `odd-validate`) y es esa subskill la que usa su plantilla de `assets/`. En modo manual autónomo, usa `update_steps` para mostrar el avance de las fases al usuario (si tu CLI no dispone de ella, muestra una checklist de progreso en el chat).
 
 ---
 
@@ -18,10 +18,10 @@ Se fija al arrancar: parámetro (`auto` / `gated`) o una sola pregunta. Sin resp
 
 | Aspecto | `gated` (manual autónomo / humano) | `auto` (fábrica, sin humano) |
 | :--- | :--- | :--- |
-| **Redacción de `.md`** | `odd-writer` (`Model: flash_lite`) | `odd-writer` obligatorio (`Model: flash_lite`) |
-| **Puerta de revisión (`feature.md`)** | Pausa y OK explícito del usuario en el chat (no usa `odd-reviewer`) | `odd-reviewer` (`Model: pro`) |
+| **Redacción de `.md`** | `writer` (`Model: flash_lite`) | `writer` obligatorio (`Model: flash_lite`) |
+| **Puerta de revisión (`feature.md`)** | Pausa y OK explícito del usuario en el chat (no usa `reviewer`) | `reviewer` (`Model: pro`) |
 | **Decisión crítica (Nivel 3)** | `ask_question` / pregunta en chat y espera | `Estado: Bloqueada` + sección 6 de `feature.md` y detención |
-| **Auditoría de validación** | El usuario o `/odd-validate` verifica la matriz `RF`↔test | `odd-reviewer` (`Model: pro`), salvo si la fábrica ya ejecuta `/odd-validate` con **Neon** en hilo limpio |
+| **Auditoría de validación** | El usuario o `/odd-validate` verifica la matriz `RF`↔test | `reviewer` (`Model: pro`), salvo si la fábrica ya ejecuta `/odd-validate` con **Neon** en hilo limpio |
 | **Fallback** | — | Si el CLI no permite subagentes, corre en `gated` |
 
 La revisión nunca la hace el mismo modelo, en el mismo hilo, que va a implementar después: eso es una auto-aprobación, no una puerta.
@@ -37,19 +37,19 @@ Invoca la skill **`odd-classify`** sobre el issue, ticket o prompt. Devuelve `VE
 * **Verde → invoca la skill `odd-fast`:** no hay documento que revisar, así que no hay puerta. Va directo a TDD.
 * **Amarillo → invoca la skill `odd-feature`:**
   1. Clarificación (máx. 5 preguntas; en `auto` se aplican defaults y se registran en `decisions.md`).
-  2. `odd-writer` redacta `feature.md` desde `.agents/skills/odd-feature/assets/feature.md` (Contexto, Historias de Usuario, `RF-XX` EARS, `P-XX`, `T-XX`).
-  3. **Puerta:** `odd-reviewer` (auto) o OK del usuario (gated). Se marca `Estado: Aprobada`.
+  2. `writer` redacta `feature.md` desde `.agents/skills/odd-feature/assets/feature.md` (Contexto, Historias de Usuario, `RF-XX` EARS, `P-XX`, `T-XX`).
+  3. **Puerta:** `reviewer` (auto) o OK del usuario (gated). Se marca `Estado: Aprobada`.
 
   > Sin `Aprobada` no se escribe ni un test. `REQUIERE AJUSTES` → reescribe y repite (límite 3+1); `RECHAZADO` → para.
 * **Rojo:**
-  - **Separable:** invoca `/adr` con la decisión arquitectónica (misma política de puerta: OK humano en `gated`, `odd-reviewer` en `auto`) y descompón en N features Amarillas. Cada una pasa por `odd-feature` y su propia puerta.
+  - **Separable:** invoca `/adr` con la decisión arquitectónica (misma política de puerta: OK humano en `gated`, `reviewer` en `auto`) y descompón en N features Amarillas. Cada una pasa por `odd-feature` y su propia puerta.
   - **Indivisible:** se ejecuta **SDD puro** para esa feature (`/sdd-spec` → `/sdd-plan` → `/sdd-task` → `/sdd-implement`), con las puertas de SDD. No se duplica el flujo en ODD.
 
 ### Paso 3: Implementación y Validación
 1. `odd-feature` lanza **un subagente por tarea** `T-XX`: en paralelo las independientes, secuenciales las bloqueadas. Commit por tarea y regla 3+1.
 2. Al quedar todas en verde, invoca `odd-validate`: tests, linter, matriz `RF`↔test y auditoría de código huérfano.
-3. En `auto`, `odd-reviewer` (modelo distinto) audita la matriz y el código huérfano **antes** de cerrar. `REQUIERE AJUSTES` equivale a validación fallida aunque los tests estén en verde.
-4. Si pasa, `odd-writer` redacta `qa-note.md` con modelo bajo. Si falla, bucle `repair.md` y se vuelve a validar.
+3. En `auto`, `reviewer` (modelo distinto) audita la matriz y el código huérfano **antes** de cerrar. `REQUIERE AJUSTES` equivale a validación fallida aunque los tests estén en verde.
+4. Si pasa, `writer` redacta `qa-note.md` con modelo bajo. Si falla, bucle `repair.md` y se vuelve a validar.
 5. Rojo separable: se valida cada feature Amarilla con `odd-validate`. Rojo indivisible: `/sdd-validate`.
 
 ### Paso 4: Cierre
@@ -79,7 +79,7 @@ Toda clarificación reabre la puerta del Paso 2 (`Estado: En mejora` → revisi�
 > La consolidación periódica (`/odd-decisions-review`) está **fuera del bucle**: se ejecuta aparte, por ejemplo cada quincena.
 
 ### 3. Delegación de Redacción
-Toda redacción y persistencia de Markdown (`feature.md`, `docs/fast/`, `summary.md`, `repair.md`, `qa-note.md`) se delega en `odd-writer` con modelo de bajo consumo (o en el propio agente si es `gated` y no hay subagentes). Si el CLI no soporta subagentes, se cambia el modelo del worker para esa redacción.
+Toda redacción y persistencia de Markdown (`feature.md`, `docs/fast/`, `summary.md`, `repair.md`, `qa-note.md`) se delega en `writer` con modelo de bajo consumo (o en el propio agente si es `gated` y no hay subagentes). Si el CLI no soporta subagentes, se cambia el modelo del worker para esa redacción.
 
 ### 4. TDD y Resiliencia 3+1
 Ciclo Red-Green-Refactor obligatorio en todo carril. Tras 3 fallos consecutivos de tests, en el 4º intento se detiene, se diagnostica y se escala.

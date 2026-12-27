@@ -1,6 +1,6 @@
 ---
 name: sdd-validate
-description: Usa esta skill para validar una spec en SDD revisando tests, requisitos funcionales/no funcionales y criterios de aceptación, generando qa-note.md o repair.md de forma continua con el subagente sdd-qa-writer sin pausas innecesarias.
+description: Usa esta skill para validar una spec en SDD revisando tests, requisitos funcionales/no funcionales y criterios de aceptación, generando qa-note.md o repair.md de forma continua con el subagente writer sin pausas innecesarias.
 ---
 
 # Validación de una Spec
@@ -37,14 +37,14 @@ Validación exhaustiva de una feature/spec revisando los tests, el cumplimiento 
    - ¿Se cumplen los criterios de aceptación de la spec?
    - Si no se cumplen, desmarca en `tasks.md` **únicamente** las tareas no completadas o que fallan (no corrijas ni reimplementes código en esta fase), documéntalas en `repair.md` y marca la validación como fallida.
 
-5. **Generación de informes con `sdd-qa-writer` (sin pausas):**
-   Tanto en caso de éxito como de fallo, la redacción técnica del documento se delega en el subagente dedicado [`sdd-qa-writer`](../../agents/sdd-qa-writer.md) (configurado con modelo Flash y esfuerzo de razonamiento bajo `low`) de forma continua:
+5. **Generación de informes con `writer` (sin pausas):**
+   Tanto en caso de éxito como de fallo, la redacción técnica del documento se delega en el subagente dedicado [`writer`](../../agents/writer.md) (`model: flash_lite`) de forma continua:
    - **Si la validación ha fallado:**
-     - Invoca al subagente dedicado [`sdd-qa-writer`](../../agents/sdd-qa-writer.md) para redactar y guardar `/docs/NNN-nombre-feature/repair.md` inventariando los fallos detectados, tests fallidos, trazas relevantes y tareas desmarcadas en `tasks.md` a subsanar.
+     - Invoca al subagente dedicado [`writer`](../../agents/writer.md) para redactar y guardar `/docs/NNN-nombre-feature/repair.md` inventariando los fallos detectados, tests fallidos, trazas relevantes y tareas desmarcadas en `tasks.md` a subsanar.
      - Marca `**Estado:** en curso` en `spec.md`. Si existe `.agents/hooks/sync_roadmap.py`, ejecútalo (`python .agents/hooks/sync_roadmap.py`); si no, actualiza `constitution/roadmap.md` moviendo la feature a "En curso" (indicando fallo en validación).
      - Comunica el informe en el chat/registro con los pasos necesarios para subsanar los errores y el enlace al `repair.md`.
    - **Si la validación es exitosa (o >= 70% con criterios base cumplidos):**
-     - Invoca al subagente dedicado [`sdd-qa-writer`](../../agents/sdd-qa-writer.md) para redactar y persistir `/docs/NNN-nombre-feature/qa-note.md` de forma inmediata:
+     - Invoca al subagente dedicado [`writer`](../../agents/writer.md) para redactar y persistir `/docs/NNN-nombre-feature/qa-note.md` de forma inmediata:
        1. Resumen de la validación y veredicto.
        2. Tabla de Trazabilidad de Requisitos Funcionales (EARS) y Cobertura de Tests.
        3. Métricas de Cobertura Técnica de Código.
@@ -54,7 +54,7 @@ Validación exhaustiva de una feature/spec revisando los tests, el cumplimiento 
      - Presenta en el chat/registro el veredicto final, el desglose de métricas y el enlace al `qa-note.md` generado.
 
 ## Reglas
-- **Sin pausas de redacción:** Gracias a `sdd-qa-writer`, tanto `qa-note.md` como `repair.md` se generan de forma automática y especializada tras la ejecución de las pruebas. No detengas el flujo a la espera de confirmación previa para redactarlos.
+- **Sin pausas de redacción:** Gracias a `writer`, tanto `qa-note.md` como `repair.md` se generan de forma automática y especializada tras la ejecución de las pruebas. No detengas el flujo a la espera de confirmación previa para redactarlos.
 - **Comunicación completa:** Siempre se informa del veredicto, de los fallos encontrados, del desglose de cobertura y de las mejoras sugeridas.
 - **Instrucciones manuales simples:** La guía de pruebas manuales en `qa-note.md` debe ser lo más simple posible para una persona, sin jerga innecesaria pero cubriendo todos los casos clave.
 - Si algo falla en algún paso del proceso, NO arregles nada todavía. Apúntalo en el archivo auxiliar `repair.md`, continúa el siguiente paso y repórtalo.
