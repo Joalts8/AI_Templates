@@ -1,0 +1,10 @@
+blank_issues_enabled: false
+
+contact_links:
+  - name: Reportar una vulnerabilidad de seguridad
+    url: https://github.com/Joalts8/AI_Templates/security/advisories/new
+    about: No abras issues públicos sobre fallos de seguridad. Usa un reporte privado y confidencial.
+
+  - name: Preguntas, dudas y debates de la comunidad
+    url: https://github.com/Joalts8/AI_Templates/discussions
+    about: Para consultas sobre cómo usar el proyecto o ideas generales, participa en GitHub Discussions.
