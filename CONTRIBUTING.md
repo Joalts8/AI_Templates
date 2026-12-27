@@ -44,7 +44,7 @@ Si cambias una skill, un agente o un `AGENTS.md`, actualiza también la document
 
 ```bash
 cd app
-cargo fmt --all
+cargo fmt --all              # formatea el código (usa -- --check solo para comprobar)
 cargo clippy --all-targets --all-features -- -D warnings
 cargo test --locked
 ```
@@ -87,7 +87,7 @@ chore: actualiza dependencias
 
 - Un cambio por PR, con una descripción clara de qué y por qué.
 - Incluye tests si tocas el generador y actualiza la documentación si tocas las plantillas.
-- Asegúrate de que `fmt`, `clippy` y `test` pasan; el CI también los ejecuta en Linux, Windows y macOS.
+- Asegúrate de que `fmt`, `clippy` y `test` pasan; el CI ejecuta `fmt` y `clippy` en Linux (`ubuntu-latest`) y `test` en Linux, Windows y macOS.
 - Si el cambio afecta a las plantillas, indica qué proyecto (SDD u ODD) y qué archivos se ven afectados.
 
 ## Releases

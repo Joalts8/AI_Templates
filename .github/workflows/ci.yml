@@ -5,12 +5,22 @@ on:
     branches: [main]
     paths:
       - "app/**"
+      - "Templates/global/**"
+      - "Templates/SDD/**"
+      - "Templates/ODD/**"
       - ".github/workflows/ci.yml"
   pull_request:
     paths:
       - "app/**"
+      - "Templates/global/**"
+      - "Templates/SDD/**"
+      - "Templates/ODD/**"
       - ".github/workflows/ci.yml"
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
