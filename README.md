@@ -205,8 +205,10 @@ En `Settings > Branches`, añade una regla para `main` (y `develop` si la usas) 
 ### 5. Ten en cuenta el alcance de cada job
 
 - `security.yml` se ejecuta en pushes a ramas que no sean `main`/`develop`, en PRs hacia `main`/`develop`, y cada lunes a las 03:00 UTC.
-- Strix corre solo bajo demanda (`workflow_dispatch`). Noir y VirusTotal corren por defecto y se pueden desactivar al lanzarlo a mano.
-- VirusTotal solo revisa `package-lock.json` (dependencias npm) y limita las consultas por la cuota de la API. En otros stacks se omite.
+- **Semgrep** es informativo por defecto (`|| true`: no bloquea PRs, solo sube SARIF). Para hacerlo bloqueante, añade `--error` y quita `|| true`.
+- **Strix** corre solo bajo demanda (`workflow_dispatch`). **Noir** y **VirusTotal** corren en el `schedule` semanal y en `workflow_dispatch` (no en cada push/PR); en manual se pueden desactivar con sus inputs.
+- **VirusTotal** solo revisa `package-lock.json` (**dependencias npm**) y limita las consultas por la cuota de la API. Si tu proyecto usa otro stack (Maven, Gradle, Cargo, pip…), hay que adaptar el script del job.
+- Las imágenes Docker de **Semgrep** y **Noir** usan `latest` por defecto; si necesitas escaneos reproducibles o evitar cambios inesperados, fíjalas a un tag de versión concreto en `security.yml`.
 - En PRs desde forks no hay acceso a secretos: Strix y VirusTotal no podrán ejecutarse.
 
 La guía completa, con las plantillas de CI y CD, está en [`Templates/docs/github.md`](Templates/docs/github.md).
