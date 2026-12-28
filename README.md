@@ -125,19 +125,28 @@ Qué hace:
 
 El proyecto generado es autocontenido: no necesita este repositorio.
 
-## Subagentes y compatibilidad con CLIs
+## Subagentes, hooks y compatibilidad con CLIs
 
-Los subagentes de `.agents/agents/` (`sdd-plan-reviewer`, `sdd-qa-writer`, `odd-writer` y `odd-reviewer`) están escritos para **Antigravity CLI** y usan campos propios de esa herramienta: `model: flash|pro|flash_lite`, `effort` y `tools.read_tools/write_tools/subagent_tools`.
+Los subagentes de `.agents/agents/` (`reviewer` y `writer`, comunes a SDD y ODD — incluido el Carril Rojo indivisible) están escritos para **Antigravity** y usan campos propios de esa herramienta: `model: pro|flash_lite`, `subagent: true` y `tools: [read_file, write_file, edit_file]`.
 
 Si usas otro CLI o IDE (Claude Code, Cursor, Codex, OpenCode…), **hay que adaptarlos**: esos campos no se interpretan igual y debes traducirlos a los modelos y permisos equivalentes de tu herramienta (en OpenCode, por ejemplo, `model: <proveedor>/<modelo>` y reglas `tools`/`permissions`).
 
 La intención se mantiene en cualquier CLI:
 
-- El auditor (`sdd-plan-reviewer`, `odd-reviewer`) usa un modelo de mayor razonamiento y es de solo lectura.
-- El redactor (`sdd-qa-writer`, `odd-writer`) usa un modelo rápido y barato, con permiso de escritura.
+- El auditor (`reviewer`) usa un modelo de mayor razonamiento (`pro`) y es de solo lectura (`read_file`).
+- El redactor (`writer`) usa un modelo rápido y barato (`flash_lite`), con permiso de lectura y escritura (`read_file`, `write_file`, `edit_file`).
 - Si tu herramienta no soporta subagentes, cambia el modelo del worker para esas tareas.
 
-El resto es portable tal cual: skills (`SKILL.md` + `assets/`), `AGENTS.md`, `constitution/`, `features/` y `docs/`. Está explicado con más detalle en [`Templates/README.md`](Templates/README.md#subagentes-y-portabilidad-entre-clis).
+### Hooks (ODD)
+
+En ODD, `.agents/hooks.json` registra los scripts de `.agents/hooks/` como **hooks reales de Antigravity** (`SessionStart` para `check_open_features.py`, y `PostToolUse` en `write_file|edit_file` para `sync_roadmap.py` y `check_odd_placeholders.py`).
+
+Los tres scripts son duales (aceptan JSON por `stdin` como hook y argumentos por CLI en modo manual). Si usas otro CLI que no lea `.agents/hooks.json`:
+
+- Traduce `.agents/hooks.json` al formato de hooks de tu herramienta, **o**
+- Ejecútalos manualmente desde las skills o `AGENTS.md`: `python .agents/hooks/sync_roadmap.py`, `python .agents/hooks/check_open_features.py` y `python .agents/hooks/check_odd_placeholders.py <archivo.md>`.
+
+El resto es portable tal cual: skills (`SKILL.md` + `assets/`), `AGENTS.md`, `constitution/`, `features/` y `docs/`. Está explicado con más detalle en [`Templates/README.md`](Templates/README.md#subagentes-hooks-y-portabilidad-entre-clis).
 
 ## Documentación de las plantillas
 
@@ -196,8 +205,10 @@ En `Settings > Branches`, añade una regla para `main` (y `develop` si la usas) 
 ### 5. Ten en cuenta el alcance de cada job
 
 - `security.yml` se ejecuta en pushes a ramas que no sean `main`/`develop`, en PRs hacia `main`/`develop`, y cada lunes a las 03:00 UTC.
-- Strix corre solo bajo demanda (`workflow_dispatch`). Noir y VirusTotal corren por defecto y se pueden desactivar al lanzarlo a mano.
-- VirusTotal solo revisa `package-lock.json` (dependencias npm) y limita las consultas por la cuota de la API. En otros stacks se omite.
+- **Semgrep** es informativo por defecto (`|| true`: no bloquea PRs, solo sube SARIF). Para hacerlo bloqueante, añade `--error` y quita `|| true`.
+- **Strix** corre solo bajo demanda (`workflow_dispatch`). **Noir** y **VirusTotal** corren en el `schedule` semanal y en `workflow_dispatch` (no en cada push/PR); en manual se pueden desactivar con sus inputs.
+- **VirusTotal** solo revisa `package-lock.json` (**dependencias npm**) y limita las consultas por la cuota de la API. Si tu proyecto usa otro stack (Maven, Gradle, Cargo, pip…), hay que adaptar el script del job.
+- Las imágenes Docker de **Semgrep** y **Noir** usan `latest` por defecto; si necesitas escaneos reproducibles o evitar cambios inesperados, fíjalas a un tag de versión concreto en `security.yml`.
 - En PRs desde forks no hay acceso a secretos: Strix y VirusTotal no podrán ejecutarse.
 
 La guía completa, con las plantillas de CI y CD, está en [`Templates/docs/github.md`](Templates/docs/github.md).

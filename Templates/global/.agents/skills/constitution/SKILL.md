@@ -1,6 +1,6 @@
 ---
-name: sdd-constitution
-description: Usa esta skill para la creación o modificación de la constitución de un proyecto utilizando SDD. El prompt que se dé será el contexto adicional que se sumará al indicado en la skill.
+name: constitution
+description: Usa esta skill para la creación o modificación de la constitución de un proyecto, tanto en SDD como en ODD. El prompt que se dé será el contexto adicional que se sumará al indicado en la skill.
 ---
 
 # Creación y Modificación de la Constitución
@@ -34,4 +34,4 @@ Crear o actualizar los documentos de gobernanza del proyecto en `/constitution/`
 ## Reglas
 - No inventes tecnologías, límites ni reglas no acordadas. Si tienes propuestas técnicas, preséntalas y pregunta.
 - Las plantillas base oficiales residen en `./assets/`. Nunca dejes plantillas en blanco con marcadores `<...>` en `constitution/`.
-- Usa la skill sdd.
+- Sigue las normas del `AGENTS.md` del proyecto.

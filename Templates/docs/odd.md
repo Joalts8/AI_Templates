@@ -20,8 +20,8 @@ En **Organic-Driven Development (ODD)**:
 2. **Cero Burocracia en Tareas Menores (Carril Verde):** Bugs y ajustes (<50 líneas) se resuelven directamente con TDD y un registro ágil en `docs/fast/`.
 3. **Documento Unificado y Trazabilidad en Cascada (Carril Amarillo):** Las features habituales combinan spec, plan y tareas en un único archivo (`feature.md`), con historias de usuario y trazabilidad completa (`HU-XX` → `RF-XX` → `P-XX` → `T-XX`).
 4. **Resiliencia Automática y Subagentes de Bajo Consumo:**
-   - La redacción pesada de documentación se delega en subagentes ultra-ligeros (`odd-writer`) que usan `model: flash_lite` para no malgastar cuota de razonamiento.
-   - En **modo manual** las pausas de revisión las hace el **humano**. En **fábrica** (sin humano), la revisión de `feature.md` la ejerce `odd-reviewer` (`model: pro`), y la validación usa `odd-reviewer` salvo que corra aislada con **Neon**.
+   - La redacción pesada de documentación se delega en el subagente común ultra-ligero (`writer`) que usa `model: flash_lite` para no malgastar cuota de razonamiento.
+   - En **modo manual** las pausas de revisión las hace el **humano**. En **fábrica** (sin humano), la revisión de `feature.md` la ejerce `reviewer` (`model: pro`), y la validación usa `reviewer` salvo que corra aislada con **Neon**.
    - Si la validación falla, se activa automáticamente el bucle de reparación (`repair.md`) con límite de reintentos 3+1.
 5. **Memoria de Decisiones Evolutiva:** Reutilización automática de decisiones aprobadas globales y de features previas relacionadas.
 
@@ -47,7 +47,7 @@ VERDE     AMARILLO      ROJO
   1. No hay preguntas de clarificación previas.
   2. Implementación directa con **TDD (Red-Green-Refactor)**: test primero, código después.
   3. Resiliencia: Límite de 3 reintentos + 1 diagnóstico antes de escalar al usuario.
-  4. Documentación: Se genera un archivo conciso en `docs/fast/<YYYYMMDD>-<tipo>-<nombre>.md` mediante el subagente `odd-writer`.
+  4. Documentación: Se genera un archivo conciso en `docs/fast/<YYYYMMDD>-<tipo>-<nombre>.md` mediante el subagente `writer`.
   5. **Sin `qa-note.md`:** El test unitario es la garantía.
   6. Commit único al cerrar. **No se registra en `roadmap.md`.**
 
@@ -56,13 +56,13 @@ VERDE     AMARILLO      ROJO
 * **Proceso:**
   1. **Documento Único (`features/NNN-nombre/feature.md`):** Combina Contexto, Historias de Usuario (`HU-XX`), Requisitos EARS (`RF-XX`), Enfoque Técnico (`P-XX`) y Tareas atómicas (`T-XX`).
   2. **Preguntas de Clarificación:** Máximo 5 preguntas clave antes de implementar (en fábrica se aplican defaults y se registran).
-  3. **Puerta de Revisión:** El `feature.md` se revisa antes de escribir código: OK explícito del usuario (modo `gated`) o dictamen del subagente `odd-reviewer` (modo `auto`). Sin `Estado: Aprobada` no hay TDD.
+  3. **Puerta de Revisión:** El `feature.md` se revisa antes de escribir código: OK explícito del usuario (modo `gated`) o dictamen del subagente `reviewer` (modo `auto`). Sin `Estado: Aprobada` no hay TDD.
   4. **Consulta de Memoria de Decisiones:**
      - Nivel 1: `docs/approved-decisions.md` (no se vuelve a registrar).
      - Nivel 2: `docs/NNN/decisions.md` de features anteriores relacionadas.
      - Nivel 3: Decisiones nuevas se registran en `docs/NNN-nombre/decisions.md`.
   5. **Implementación TDD:** Un subagente por tarea principal (en paralelo las independientes), commit por tarea y resiliencia 3+1.
-  6. **Entregables:** `docs/NNN-nombre/summary.md` y `docs/NNN-nombre/qa-note.md` (redactados por `odd-writer` con modelo bajo).
+  6. **Entregables:** `docs/NNN-nombre/summary.md` y `docs/NNN-nombre/qa-note.md` (redactados por `writer` con modelo bajo).
 
 ### 🔴 Carril Rojo: Epic / Cambio Arquitectónico Complejo
 * **Objetivo:** Máxima seguridad y control en cambios troncales, breaking changes o migraciones de alto impacto (> 500 líneas).
@@ -70,7 +70,7 @@ VERDE     AMARILLO      ROJO
 * **¿Cómo se implementa en ODD?**
   Existen dos estrategias complementarias según la preferencia del equipo:
   1. **Descomposición Orgánica (Recomendada en ODD):** El cambio grande se define a alto nivel en el ADR y se descompone en **N features estándar (Carril Amarillo)**. Cada feature se ejecuta de forma independiente con su `feature.md`, TDD, `qa-note.md` y validación (`/odd-validate`), reduciendo el riesgo de cambios gigantes.
-  2. **Ejecución Formal SDD (solo si no es separable):** Si el cambio debe entregarse como un bloque indivisible y requiere separación documental estricta, se ejecutan las skills SDD incluidas en el proyecto (`/sdd-spec`, `/sdd-plan`, `/sdd-task`, `/sdd-implement`, `/sdd-validate`). En este caso se aplican las puertas de SDD y su validación (`/sdd-validate`, con `sdd-qa-writer`) también emite el `qa-note.md`.
+  2. **Ejecución Formal SDD (solo si no es separable):** Si el cambio debe entregarse como un bloque indivisible y requiere separación documental estricta, se ejecutan las skills SDD incluidas en el proyecto (`/sdd-spec`, `/sdd-plan`, `/sdd-task`, `/sdd-implement`, `/sdd-validate`). En este caso se aplican las puertas de SDD y su validación (`/sdd-validate`, con `writer`) también emite el `qa-note.md`.
 
 ---
 
@@ -81,10 +81,10 @@ Issue / prompt
    │
    1. Clasificar (Verde / Amarillo / Rojo)
    │
-   2. Crear los .md del carril  ──►  PUERTA (odd-reviewer en auto / OK humano en gated)
+   2. Crear los .md del carril  ──►  PUERTA (reviewer en auto / OK humano en gated)
    │                                  └── Rojo indivisible: SDD puro
    3. TDD con subagente por tarea + commit por tarea
-   │      └── /odd-validate ──► qa-note.md (odd-writer, modelo bajo)
+   │      └── /odd-validate ──► qa-note.md (writer, modelo bajo)
    │
    4. Commit final
    │
@@ -98,12 +98,12 @@ Issue / prompt
 
 > Los nombres, números de feature (`012`, `016`...), ADR y tamaños son ejemplos para mostrar el flujo. Adáptalos al proyecto real.
 
-En los dos modos el esqueleto es el mismo. Cambian solo tres cosas: preguntas → defaults, OK humano → `odd-reviewer`, alerta → `Estado: Bloqueada`.
+En los dos modos el esqueleto es el mismo. Cambian solo tres cosas: preguntas → defaults, OK humano → `reviewer`, alerta → `Estado: Bloqueada`.
 
 #### 🟢 Verde — «el IVA del carrito resta de más» (≈8 líneas)
 1. `@odd` clasifica **Verde** (no hay preguntas de clarificación).
 2. `odd-fast`: test que reproduce el bug (rojo) → fix mínimo (verde) → refactor.
-3. `odd-writer` crea `docs/fast/20261119-fix-iva-carrito.md` desde `odd-fast/assets/fast-log.md`.
+3. `writer` crea `docs/fast/20261119-fix-iva-carrito.md` desde `odd-fast/assets/fast-log.md`.
 4. Commit único. Sin roadmap, sin `qa-note.md`, sin puerta.
 
 **Fábrica:** idéntico. Única diferencia: si se agota el 3+1, se detiene con diagnóstico en vez de pedir ayuda.
@@ -111,12 +111,12 @@ En los dos modos el esqueleto es el mismo. Cambian solo tres cosas: preguntas �
 #### 🟡 Amarillo — «exportar pedidos a CSV» (≈200 líneas)
 1. `@odd` clasifica **Amarillo**.
 2. Clarificación: hasta 5 preguntas (columnas, encoding, filtro de fechas) y consulta de decisiones Nivel 1 y 2.
-3. `odd-writer` crea `features/012-export-csv/feature.md` desde `odd-feature/assets/feature.md`: `HU-01..03`, `RF-01..06`, `P-01..03`, `T-01..05`.
+3. `writer` crea `features/012-export-csv/feature.md` desde `odd-feature/assets/feature.md`: `HU-01..03`, `RF-01..06`, `P-01..03`, `T-01..05`.
 4. **Puerta:** te enseña el resumen y das el OK → `Estado: Aprobada` + roadmap en `Siguiente`.
 5. `Estado: En curso` + roadmap `En curso`: subagente por tarea (`T-01` y `T-02` en paralelo, `T-03` espera a `T-01`), commit por tarea.
-6. `@odd-validate`: tests, linter, matriz `RF`↔test y código huérfano → `qa-note.md` y `summary.md` con `odd-writer` → `Estado: Completada` + roadmap `Hecho` (cobertura) → commit final.
+6. `@odd-validate`: tests, linter, matriz `RF`↔test y código huérfano → `qa-note.md` y `summary.md` con `writer` → `Estado: Completada` + roadmap `Hecho` (cobertura) → commit final.
 
-**Fábrica:** las preguntas se sustituyen por defaults registrados en `decisions.md`; la puerta y la auditoría de validación las da `odd-reviewer` con otro modelo. Si surge una decisión crítica (p. ej. «¿exportamos datos personales?»), la feature pasa a `Estado: Bloqueada` con el diagnóstico en la sección 6 de `feature.md` y el worker se detiene.
+**Fábrica:** las preguntas se sustituyen por defaults registrados en `decisions.md`; la puerta y la auditoría de validación las da `reviewer` con otro modelo. Si surge una decisión crítica (p. ej. «¿exportamos datos personales?»), la feature pasa a `Estado: Bloqueada` con el diagnóstico en la sección 6 de `feature.md` y el worker se detiene.
 
 #### 🔴 Rojo separable — «pasar a multi-tenant» (≈2000 líneas)
 1. `@odd` clasifica **Rojo**.
@@ -124,12 +124,12 @@ En los dos modos el esqueleto es el mismo. Cambian solo tres cosas: preguntas �
 3. Se descompone en features Amarillas (`013`, `014`, `015`).
 4. Cada una ejecuta la receta Amarilla completa, con su `feature.md`, su puerta y su `qa-note.md`.
 
-**Fábrica:** el ADR se audita con `odd-reviewer`; a partir de ahí, cada feature sigue el bucle Amarillo sin cambios.
+**Fábrica:** el ADR se audita con `reviewer`; a partir de ahí, cada feature sigue el bucle Amarillo sin cambios.
 
 #### 🔴 Rojo indivisible — «rotar el esquema de BD en caliente, sin trocear»
 ODD solo clasifica y cede el mando; **no entra en `odd-feature` ni en `odd-validate`**:
-1. `/sdd-spec` (entrevista + aprobación) → `/sdd-plan` (diseño previo + `sdd-plan-reviewer` en fábrica) → `/sdd-task` → `/sdd-implement` → `/sdd-validate`.
-2. El `qa-note.md` lo redacta `sdd-qa-writer` con modelo bajo.
+1. `/sdd-spec` (entrevista + aprobación) → `/sdd-plan` (diseño previo + `reviewer` en fábrica) → `/sdd-task` → `/sdd-implement` → `/sdd-validate`.
+2. El `qa-note.md` lo redacta `writer` con modelo bajo.
 3. Vive en `features/NNN` con `spec.md`, `plan.md` y `tasks.md`. No se mezclan los dos formatos en la misma feature.
 
 **Fábrica:** idéntico; las puertas son las de SDD y no las de ODD.
@@ -140,7 +140,7 @@ ODD solo clasifica y cede el mando; **no entra en `odd-feature` ni en `odd-valid
 3. `Estado: En mejora` + roadmap `En mejora` → **puerta** → `Estado: En curso`.
 4. Subagente para `T-06`, commit, y `@odd-validate` **revalida todo** (también los `RF` anteriores) → `qa-note.md` actualizado.
 
-**Fábrica:** el enrutado a clarify es automático cuando el issue encaja con una feature abierta; la puerta la da `odd-reviewer`. Si el cambio empuja la feature por encima de 500 líneas o rompe compatibilidad, se replantea como Rojo.
+**Fábrica:** el enrutado a clarify es automático cuando el issue encaja con una feature abierta; la puerta la da `reviewer`. Si el cambio empuja la feature por encima de 500 líneas o rompe compatibilidad, se replantea como Rojo.
 
 #### ⚫ Clarificación con feature CERRADA — feature `010` en `Completada`
 | Lo que llega | Carril | Resultado |
@@ -172,9 +172,9 @@ ODD tiene un único flujo con dos políticas de puerta. Se elige al arrancar (`/
 | :--- | :--- | :--- |
 | **Entrada de trabajo** | Prompt libre en chat o comando `/odd` | Ticket de Jira / GitHub Issue / Linear leído por API |
 | **Clarificación** | Pregunta hasta 5 dudas al usuario en chat | Asume defaults y los registra en `decisions.md` |
-| **Redacción de `.md`** | `odd-writer` o el propio agente | `odd-writer` obligatorio (modelo bajo) |
-| **Puerta de revisión** | OK explícito del usuario | `odd-reviewer` con **modelo distinto** al implementador |
-| **Auditoría de validación** | Recibe la matriz `RF`↔test y da el veredicto | `odd-reviewer` (modelo distinto) audita matriz y código huérfano antes de emitir el `qa-note.md` |
+| **Redacción de `.md`** | `writer` o el propio agente | `writer` obligatorio (modelo bajo) |
+| **Puerta de revisión** | OK explícito del usuario | `reviewer` con **modelo distinto** al implementador |
+| **Auditoría de validación** | Recibe la matriz `RF`↔test y da el veredicto | `reviewer` (modelo distinto) audita matriz y código huérfano antes de emitir el `qa-note.md` |
 | **Si no hay modelo distinto** | — | Cambia el modelo del worker antes de revisar; si tampoco es posible, corre en `gated` |
 | **Decisiones Nivel 1 y 2** | Se aplican en automático sin preguntar | Se aplican en automático sin preguntar |
 | **Decisiones Nivel 3 (menores)** | Propone al usuario y registra en `decisions.md` | Aplica la mejor práctica y registra en `decisions.md` para auditoría |
@@ -203,16 +203,16 @@ Si la validación de una feature falla (tests rotos, linter, criterios de acepta
 2. **Cambio de Estado:** En `feature.md`, el estado pasa a `En reparación`.
 3. **Corrección TDD (Límite 3+1):** El agente implementador ejecuta las tareas de reparación con límite de 3 reintentos automáticos.
 4. **Cierre Limpio:** Al superar todos los tests en verde, se actualiza `summary.md`, se elimina `repair.md` (no se deja basura transitoria) y se emite la `qa-note.md` definitiva.
-5. **Auditoría de cierre (modo `auto`):** Antes de emitir el `qa-note.md`, `odd-reviewer` (modelo distinto) revisa la matriz `RF`↔test y el código huérfano. Su `REQUIERE AJUSTES` equivale a validación fallida aunque los tests estén en verde.
+5. **Auditoría de cierre (modo `auto`):** Antes de emitir el `qa-note.md`, `reviewer` (modelo distinto) revisa la matriz `RF`↔test y el código huérfano. Su `REQUIERE AJUSTES` equivale a validación fallida aunque los tests estén en verde.
 
-### C) Subagentes de Redacción (`odd-writer`) y Auditoría (`odd-reviewer`)
+### C) Subagentes de Redacción (`writer`) y Auditoría (`reviewer`)
 Para evitar el consumo excesivo de tokens y preservar la ventana de contexto del agente principal:
-* La redacción y actualización de archivos Markdown (`feature.md`, `summary.md`, `repair.md`, `qa-note.md`, y bitácoras en `docs/fast/`) se delega en `.agents/agents/odd-writer.md`.
+* La redacción y actualización de archivos Markdown (`feature.md`, `summary.md`, `repair.md`, `qa-note.md`, y bitácoras en `docs/fast/`) se delega en `.agents/agents/writer.md`.
 * Corre con el modelo `flash_lite`, optimizando costes y garantizando rapidez. Si el CLI no soporta subagentes, se cambia el modelo del worker durante la redacción.
-* `odd-writer` es de solo escritura de plantillas: no decide, no inventa requisitos ni rellena huecos. Si un `RF` no tiene test, lo escribe como no cubierto.
-* `odd-reviewer` es su contraparte de solo lectura: audita con un modelo distinto y nunca redacta artefactos.
+* `writer` es de solo escritura de plantillas: no decide, no inventa requisitos ni rellena huecos. Si un `RF` no tiene test, lo escribe como no cubierto.
+* `reviewer` es su contraparte de solo lectura: audita con un modelo distinto y nunca redacta artefactos.
 
-> Ambos están escritos para **Antigravity CLI** (`model`, `tools.*`). Si usas otro CLI, traduce esos campos a su modelo y permisos equivalentes; si no soporta subagentes, cambia el modelo del worker. Ver [`Templates/README.md`](../README.md#subagentes-y-portabilidad-entre-clis).
+> Ambos son comunes a SDD y ODD y están escritos para **Antigravity** (`model`, `subagent: true`, `tools: [...]`). Si usas otro CLI, traduce esos campos a su modelo y permisos equivalentes; si no soporta subagentes, cambia el modelo del worker. Ver [`Templates/README.md`](../README.md#subagentes-hooks-y-portabilidad-entre-clis).
 
 ### D) Revisión de Decisiones (fuera del bucle)
 `/odd-decisions-review` no forma parte del flujo de una feature. Se ejecuta aparte, con la cadencia que decida el equipo (por ejemplo, cada quincena), para consolidar en `docs/approved-decisions.md` los patrones que se repiten entre features y bitácoras.
@@ -227,7 +227,7 @@ Para evitar el consumo excesivo de tokens y preservar la ventana de contexto del
 | **`odd-fast`** | `.agents/skills/odd-fast/` | Ejecuta el Carril Verde para fixes inmediatos con TDD, log en `docs/fast/` y commit único. |
 | **`odd-feature`** | `.agents/skills/odd-feature/` | Ejecuta el Carril Amarillo: redacta `feature.md` con historias de usuario, pasa la puerta, implementa con un subagente por tarea y commits. |
 | **`odd-clarify`** | `.agents/skills/odd-clarify/` | Clarifica o amplía una feature abierta (manual o desde issue/prompt) con impacto en cascada y nueva puerta de revisión. |
-| **`odd-validate`** | `.agents/skills/odd-validate/` | Valida tests, linter, matriz RF↔test y código huérfano; audita con `odd-reviewer` en `auto` y emite `qa-note.md` con modelo bajo o inicia `repair.md`. |
+| **`odd-validate`** | `.agents/skills/odd-validate/` | Valida tests, linter, matriz RF↔test y código huérfano; audita con `reviewer` en `auto` y emite `qa-note.md` con modelo bajo o inicia `repair.md`. |
 | **`odd-decisions-review`** | `.agents/skills/odd-decisions-review/` | **Fuera del bucle** (p. ej. quincenal): consolida decisiones de features en `docs/approved-decisions.md`. |
 | **`odd-classify`** | `.agents/skills/odd-classify/` | Clasifica un ticket o prompt en Verde, Amarillo o Rojo. |
 
@@ -236,7 +236,7 @@ Para evitar el consumo excesivo de tokens y preservar la ventana de contexto del
 | Skill | Uso en ODD |
 | :--- | :--- |
 | **`adr`** | Registra el ADR de los cambios del Carril Rojo. |
-| **`sdd-constitution`** | Inicializa la constitución al arrancar el proyecto. |
+| **`constitution`** | Inicializa la constitución al arrancar el proyecto. |
 | **`sdd-clarify`** | Responde dudas o propaga cambios sobre features con archivos separados (`spec.md`, `plan.md`, `tasks.md`), ya que `odd-clarify` opera sobre `feature.md`. |
 | **`sdd-spec`, `sdd-plan`, `sdd-task`, `sdd-implement`, `sdd-validate`** | Solo para el Carril Rojo indivisible, cuando se aplica el flujo SDD completo. |
 

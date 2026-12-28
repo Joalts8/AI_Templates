@@ -1,6 +1,6 @@
 ---
 name: odd-fast
-description: Ejecuta tareas por el Carril Verde (Fast-Track) de ODD. Aplica TDD directo (Red-Green-Refactor) para cambios < 50 líneas (fixes, chores, refactors), gestiona resiliencia 3+1 y persiste la bitácora ágil en docs/fast/ delegando en el subagente odd-writer.
+description: Ejecuta tareas por el Carril Verde (Fast-Track) de ODD. Aplica TDD directo (Red-Green-Refactor) para cambios < 50 líneas (fixes, chores, refactors), gestiona resiliencia 3+1 y persiste la bitácora ágil en docs/fast/ delegando en el subagente writer.
 ---
 
 # Skill `/odd-fast`: Carril Verde (Fast-Track)
@@ -27,7 +27,7 @@ Resolver cambios pequeños, correcciones inmediatas y tareas de mantenimiento t�
 * Queda terminantemente prohibido hacer commit o dar por finalizada la tarea con tests fallidos.
 
 ### Paso 4: Registro Ágil de Bitácora
-1. Una vez los tests están en verde, delega en el subagente `odd-writer` la creación del registro en:
+1. Una vez los tests están en verde, delega en el subagente `writer` la creación del registro en:
    `docs/fast/<YYYYMMDD>-<tipo>-<nombre>.md`
    utilizando la plantilla base `.agents/skills/odd-fast/assets/fast-log.md`.
 2. Si el cambio estaba relacionado con una feature previa, incluye el vínculo en el encabezado (`Relacionado con: Feature NNN`).

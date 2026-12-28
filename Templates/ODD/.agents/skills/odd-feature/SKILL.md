@@ -1,6 +1,6 @@
 ---
 name: odd-feature
-description: Ejecuta features estándar por el Carril Amarillo (Feature Lean) de ODD. Recibe el issue o prompt, clarifica, redacta y revisa feature.md (puerta con odd-reviewer o con el usuario), implementa con TDD lanzando un subagente por tarea con commits y resiliencia 3+1, y traspasa a validación.
+description: Ejecuta features estándar por el Carril Amarillo (Feature Lean) de ODD. Recibe el issue o prompt, clarifica, redacta y revisa feature.md (puerta con reviewer o con el usuario), implementa con TDD lanzando un subagente por tarea con commits y resiliencia 3+1, y traspasa a validación.
 ---
 
 # Skill `/odd-feature`: Carril Amarillo (Feature Lean)
@@ -23,14 +23,14 @@ Desarrollar funcionalidades estándar (50 a 500 líneas) con trazabilidad comple
 3. **Nivel 3:** inéditas menores → `docs/NNN-nombre/decisions.md`, desde `.agents/skills/odd-feature/assets/decisions.md`; críticas → para y escala (chat o `Estado: Bloqueada`).
 
 ### Paso 3: Documento Unificado `feature.md`
-Delega en `odd-writer` la creación de `features/NNN-nombre/feature.md` desde `.agents/skills/odd-feature/assets/feature.md`, con trazabilidad estricta:
+Delega en `writer` la creación de `features/NNN-nombre/feature.md` desde `.agents/skills/odd-feature/assets/feature.md`, con trazabilidad estricta:
 * Cada Historia de Usuario (`HU-XX`) se desglosa en uno o más requisitos.
 * Cada `RF-XX` (EARS) se mapea a un enfoque `P-XX` y a una o más tareas `T-XX`.
 * `Estado: Propuesta`.
 
 ### Paso 4: Puerta de Revisión (Obligatoria)
 * **Modo `gated`:** muestra el resumen del documento y espera el OK explícito del usuario.
-* **Modo `auto`:** invoca a `odd-reviewer` (modelo distinto al implementador) y aplica su dictamen:
+* **Modo `auto`:** invoca a `reviewer` (modelo distinto al implementador) y aplica su dictamen:
   * `APROBADO` → continúa.
   * `REQUIERE AJUSTES` → corrige y repite el dictamen (límite 3+1; al 4º, `Estado: Bloqueada` con el diagnóstico en la sección 6).
   * `RECHAZADO` → detente y escala.

@@ -10,7 +10,7 @@ Cada modo se describe en su propio documento: [`docs/sdd.md`](docs/sdd.md) y [`d
 | :--- | :--- | :--- |
 | `global/` | Archivos comunes a los dos modos: `.github/`, `.env.example`, `README.md` base y documentos de comunidad. También las skills y agentes compartidos. | Siempre |
 | `SDD/` | Solo lo específico de SDD: `AGENTS.md` y las skills exclusivas (`sdd`, `sdd-change`, `sdd-decisions-review`, `sdd-rev`, `sdd-status`). | Solo en modo SDD |
-| `ODD/` | Solo lo específico de ODD: `AGENTS.md`, agentes, hooks y skills `odd-*`. | Solo en modo ODD |
+| `ODD/` | Solo lo específico de ODD: `AGENTS.md`, `hooks.json`, hooks y skills `odd-*`. | Solo en modo ODD |
 | `docs/` | Documentación del repositorio de plantillas: `sdd.md`, `odd.md` y `github.md`. | Nunca |
 
 ## Regla de composición
@@ -27,8 +27,8 @@ No hay mezcla de archivos: si una ruta aparece en dos sitios, es un error de pla
 - **Documentos de comunidad**: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` y `SECURITY.md`.
 - **`.env.example`**: variables de entorno de ejemplo. El `.env` real nunca se sube.
 - **`README.md` base**: plantilla del README del proyecto con `{{project_name}}`.
-- **`.agents/agents/`**: `sdd-plan-reviewer` y `sdd-qa-writer`. ODD añade `odd-writer` y `odd-reviewer` desde su propia carpeta.
-- **`.agents/skills/`**: skills compartidas que ambos modos pueden usar: `adr`, `sdd-constitution`, `sdd-clarify`, `sdd-spec`, `sdd-plan`, `sdd-task`, `sdd-implement` y `sdd-validate`.
+- **`.agents/agents/`**: `reviewer` y `writer` (comunes a SDD y ODD, incluido el Carril Rojo indivisible).
+- **`.agents/skills/`**: skills compartidas que ambos modos pueden usar: `adr`, `constitution`, `sdd-clarify`, `sdd-spec`, `sdd-plan`, `sdd-task`, `sdd-implement` y `sdd-validate`.
 
 La carpeta `docs/` del repositorio de plantillas **no se copia**. En particular, `docs/github.md` es la guía de CI/CD y mantenimiento de `.github/`, y no viaja al proyecto generado.
 
@@ -37,10 +37,10 @@ La carpeta `docs/` del repositorio de plantillas **no se copia**. En particular,
 ```text
 <proyecto>/
 ├── .agents/
-│   ├── agents/          ← sdd-plan-reviewer, sdd-qa-writer
+│   ├── agents/          ← reviewer, writer
 │   └── skills/          ← skills compartidas + sdd, sdd-change, sdd-decisions-review, sdd-rev, sdd-status
 ├── .github/             ← issues, PR, dependabot y workflows
-├── constitution/        ← vacía; se rellena con la skill sdd-constitution
+├── constitution/        ← vacía; se rellena con la skill constitution
 ├── docs/
 │   └── ADR/             ← vacía; un archivo por decisión de arquitectura
 ├── features/            ← vacía; una carpeta por feature
@@ -60,11 +60,12 @@ La carpeta `docs/` del repositorio de plantillas **no se copia**. En particular,
 ```text
 <proyecto>/
 ├── .agents/
-│   ├── agents/          ← odd-writer, odd-reviewer + sdd-plan-reviewer, sdd-qa-writer
+│   ├── agents/          ← reviewer, writer
+│   ├── hooks.json       ← registro de hooks de Antigravity
 │   ├── hooks/           ← sync_roadmap.py, check_open_features.py, check_odd_placeholders.py
 │   └── skills/          ← odd, odd-* + skills compartidas de SDD
 ├── .github/             ← issues, PR, dependabot y workflows
-├── constitution/        ← vacía; se rellena con la skill sdd-constitution
+├── constitution/        ← vacía; se rellena con la skill constitution
 ├── docs/
 │   ├── ADR/             ← vacía; solo decisiones críticas del carril Rojo
 │   └── fast/            ← vacía; bitácora del carril Verde
@@ -117,27 +118,32 @@ mkdir -p "$destino"/{constitution,docs/ADR,docs/fast,features,src}
 
 ## Invocación de skills según el CLI
 
-- **OpenCode:** antepone `@` (ej. `@sdd-constitution`, `@odd-feature`, `@adr`).
-- **Claude Code / Antigravity CLI / Cursor:** usa `/` (ej. `/sdd-constitution`, `/odd-feature`, `/adr`).
+- **OpenCode:** antepone `@` (ej. `@constitution`, `@odd-feature`, `@adr`).
+- **Claude Code / Antigravity CLI / Cursor:** usa `/` (ej. `/constitution`, `/odd-feature`, `/adr`).
 - **Lenguaje natural:** pídelo por su nombre (*"ejecuta la skill sdd-plan"*, *"crea un ADR con la skill adr"*).
 - Si tu CLI solo carga una skill por turno, invoca tú la subskill o pídele al agente que lea su `SKILL.md`.
 
-## Subagentes y portabilidad entre CLIs
+## Subagentes, hooks y portabilidad entre CLIs
 
-Los subagentes de `.agents/agents/` están escritos para Antigravity CLI y usan campos propios (`model: flash|pro|flash_lite`, `effort`, `tools.read_tools/write_tools/subagent_tools`). Claude Code, Cursor, Codex u OpenCode no interpretan esos campos: tradúcelos a su modelo y permisos equivalentes (en OpenCode, por ejemplo, `model: <proveedor>/<modelo>` y reglas `tools`/`permissions`).
+Los subagentes de `.agents/agents/` (`reviewer` y `writer`, comunes a SDD y ODD) están escritos para **Antigravity** y usan su esquema oficial (`model: pro|flash_lite`, `subagent: true`, `tools: [read_file, write_file, edit_file]`). Claude Code, Cursor, Codex u OpenCode no interpretan esos campos: tradúcelos a su modelo y permisos equivalentes (en OpenCode, por ejemplo, `model: <proveedor>/<modelo>` y reglas `tools`/`permissions`).
 
 La idea de fondo se mantiene en cualquier CLI:
 
-- El auditor (`sdd-plan-reviewer`, `odd-reviewer`) usa un modelo de mayor razonamiento y es de solo lectura.
-- El redactor (`sdd-qa-writer`, `odd-writer`) usa un modelo rápido y barato, con permiso de escritura.
+- El auditor (`reviewer`) usa un modelo de mayor razonamiento (`pro`) y es de solo lectura.
+- El redactor (`writer`) usa un modelo rápido y barato (`flash_lite`), con permiso de lectura y escritura.
 - Si el CLI no soporta subagentes, cambia el modelo del worker para esas tareas.
+
+### Hooks de ODD
+
+- En **Antigravity**, `.agents/hooks.json` activa automáticamente `check_open_features.py` (`SessionStart`) y `sync_roadmap.py` + `check_odd_placeholders.py` (`PostToolUse` en `write_file|edit_file`).
+- Los scripts de `.agents/hooks/` funcionan también en modo manual por CLI (`python .agents/hooks/<script>.py`), así que en otros CLIs basta con adaptar `hooks.json` a su formato de hooks o invocarlos directamente desde `AGENTS.md`/skills.
 
 El resto no depende del CLI y se reutiliza tal cual: skills (`SKILL.md` + `assets/`), `AGENTS.md`, `constitution/`, `features/` y `docs/`.
 
 ## Constitución, decisiones y ADR
 
 - `constitution/` y `docs/ADR/` se crean vacías al generar el proyecto.
-- La constitución (`mission.md`, `tech-stack.md`, `roadmap.md`) se genera al arrancar con la skill `sdd-constitution`, desde `.agents/skills/sdd-constitution/assets/`.
+- La constitución (`mission.md`, `tech-stack.md`, `roadmap.md`) se genera al arrancar con la skill `constitution`, desde `.agents/skills/constitution/assets/`.
 - Los ADR se crean con la skill `adr`, desde `.agents/skills/adr/assets/ADR-NN.md`.
 - La memoria global `docs/approved-decisions.md` se inicializa desde los assets de la skill de decisiones del modo (`sdd-decisions-review` u `odd-decisions-review`).
 

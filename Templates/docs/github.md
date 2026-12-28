@@ -109,15 +109,18 @@ Se dispara al abrir o editar issues:
 - **Disparo:** `push` en ramas de trabajo, `pull_request` a `main`/`develop`, schedule semanal y manual (`workflow_dispatch`).
 - **Niveles de análisis universales:**
   1. **TruffleHog:** Escaneo profundo de secretos, tokens y claves privadas en el historial de commits.
-  2. **Semgrep (SAST):** Análisis estático universal de vulnerabilidades en el código, exportando informe SARIF a la pestaña *Security* de GitHub.
+  2. **Semgrep (SAST):** Análisis estático universal de vulnerabilidades en el código, exportando informe SARIF a la pestaña *Security* de GitHub. **Informativo por defecto** (`|| true`): no bloquea PRs; para hacerlo bloqueante, añade `--error` y quita `|| true`.
   3. **Trivy (SCA):** Escaneo de CVEs en dependencias (`package.json`, `pom.xml`, `requirements.txt`, etc.) y Dockerfiles.
-  4. **OWASP Noir:** Mapeo de superficie de ataque y detección de endpoints HTTP (artefacto `noir-attack-surface-report`).
+  4. **OWASP Noir:** Mapeo de superficie de ataque y detección de endpoints HTTP (artefacto `noir-attack-surface-report`). Corre en `schedule` (semanal) y `workflow_dispatch`.
   5. **Strix (Pentest IA Dinámico):** Ejecución bajo demanda mediante `strix-agent` en Python 3.12 para pruebas autónomas de penetración con LLMs (artefacto `strix-pentest-report`).
-  6. **VirusTotal (Cadena de Suministro):** Consulta la reputación de las URLs de dependencias declaradas en los `package-lock.json` y **falla el job** si alguna aparece marcada como maliciosa o sospechosa (artefacto `virustotal-supply-chain-report`).
+  6. **VirusTotal (Cadena de Suministro):** Consulta la reputación de las URLs de dependencias declaradas en los `package-lock.json` (**solo npm por defecto**; si tu proyecto usa otro stack/lockfile —Maven, Gradle, Cargo, pip, etc.— debes adaptar el script del job) y **falla el job** si alguna aparece marcada como maliciosa o sospechosa (artefacto `virustotal-supply-chain-report`). Corre en `schedule` (semanal) y `workflow_dispatch`.
+
+> [!TIP]
+> Las imágenes Docker de **Semgrep** (`semgrep/semgrep`) y **OWASP Noir** (`ghcr.io/owasp-noir/noir:latest`) usan `latest` por defecto. Si quieres escaneos 100% reproducibles o evitar cambios inesperados de reglas/flags, fíjalas a un tag de versión concreto en `security.yml`.
 
 #### Interruptores de `workflow_dispatch`: cuándo poner cada opción a `true`
 
-En `Actions > DevSecOps & Security Analysis > Run workflow` el flujo expone tres opciones. **Solo se evalúan en ejecuciones manuales**: en `push`, `pull_request` y `schedule` se ignoran, y todo lo excepto Strix se ejecuta siempre.
+En `Actions > DevSecOps & Security Analysis > Run workflow` el flujo expone tres opciones. **Solo se evalúan en ejecuciones manuales**: en `schedule` Noir y VirusTotal se ejecutan siempre, y Strix solo corre cuando se lanza a mano con `run_strix=true`.
 
 | Input | Por defecto | Ponlo a `true` cuando... | Déjalo en `false` cuando... |
 | :--- | :--- | :--- | :--- |

@@ -51,15 +51,15 @@ docs/NNN-nombre-feature/
 | `sdd-task` | Compartida | Desglosa el plan en `tasks.md`. |
 | `sdd-implement` | Compartida | Implementa tareas con TDD. |
 | `sdd-validate` | Compartida | Valida y emite `qa-note.md`. |
-| `sdd-constitution` | Compartida | Inicializa `constitution/`. |
+| `constitution` | Compartida | Inicializa `constitution/`. |
 | `sdd-clarify` | Compartida | Resuelve dudas y propaga cambios sobre una feature abierta. |
 | `adr` | Compartida | Registra decisiones arquitectónicas en `docs/ADR/`. |
 
 ---
 
-## Subagentes SDD
+## Subagentes (comunes con ODD)
 
-- **`sdd-plan-reviewer`**: auditor de solo lectura con esfuerzo alto. Revisa `plan.md` y las propuestas de diseño contra la constitución y `docs/approved-decisions.md`.
-- **`sdd-qa-writer`**: redactor con modelo rápido y esfuerzo bajo. Redacta `qa-note.md`, `repair.md` y notas de validación.
+- **`reviewer`**: auditor de solo lectura (`model: pro`). Revisa `plan.md` y las propuestas de diseño contra la constitución y `docs/approved-decisions.md`.
+- **`writer`**: redactor de bajo consumo (`model: flash_lite`). Redacta `qa-note.md`, `repair.md` y notas de validación.
 
-> Ambos están escritos para **Antigravity CLI** (`model`, `effort`, `tools.*`). Si usas otro CLI, traduce esos campos a su modelo y permisos equivalentes; si no soporta subagentes, cambia el modelo del worker. Ver [`Templates/README.md`](../README.md#subagentes-y-portabilidad-entre-clis).
+> Ambos están escritos para **Antigravity** (`model`, `subagent: true`, `tools: [...]`). Si usas otro CLI, traduce esos campos a su modelo y permisos equivalentes; si no soporta subagentes, cambia el modelo del worker. Ver [`Templates/README.md`](../README.md#subagentes-hooks-y-portabilidad-entre-clis).
