@@ -28,6 +28,10 @@ on:
         type: boolean
         default: true
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
   security-events: write  # Necesario para subir reportes SARIF a la pestaña Security de GitHub
@@ -56,6 +60,9 @@ jobs:
           extra_args: --only-verified
 
       # 1.2 SAST Universal agnóstico al lenguaje (Semgrep OSS)
+      # Informativo por defecto (|| true): no bloquea el PR, solo sube SARIF.
+      # Para hacerlo bloqueante: añade --error y quita || true.
+      # Imagen en latest; se puede fijar una versión concreta para mayor reproducibilidad.
       - name: SAST Multi-lenguaje (Semgrep OSS)
         run: |
           docker run --rm -v "${{ github.workspace }}:/src" semgrep/semgrep \
@@ -63,7 +70,7 @@ jobs:
 
       - name: Subir resultados Semgrep (SARIF) a GitHub Security
         uses: github/codeql-action/upload-sarif@v3
-        if: always()
+        if: always() && hashFiles('semgrep.sarif') != ''
         with:
           sarif_file: semgrep.sarif
         continue-on-error: true
@@ -90,7 +97,7 @@ jobs:
 
       - name: Subir reporte Trivy (SARIF) a GitHub Security
         uses: github/codeql-action/upload-sarif@v3
-        if: always()
+        if: always() && hashFiles('trivy-results.sarif') != ''
         with:
           sarif_file: trivy-results.sarif
         continue-on-error: true
@@ -103,7 +110,7 @@ jobs:
   noir-attack-surface:
     name: Mapeo de Endpoints (OWASP Noir)
     runs-on: ubuntu-latest
-    if: github.event_name != 'workflow_dispatch' || github.event.inputs.run_noir == true || github.event.inputs.run_noir == 'true'
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (github.event.inputs.run_noir == true || github.event.inputs.run_noir == 'true'))
     steps:
       - name: Checkout del código
         uses: actions/checkout@v4
@@ -170,7 +177,7 @@ jobs:
   virustotal-supply-chain:
     name: Verificación de Malware en Dependencias (VirusTotal)
     runs-on: ubuntu-latest
-    if: github.event_name != 'workflow_dispatch' || github.event.inputs.run_virustotal == true || github.event.inputs.run_virustotal == 'true'
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (github.event.inputs.run_virustotal == true || github.event.inputs.run_virustotal == 'true'))
     timeout-minutes: 15
     steps:
       - name: Checkout del código
